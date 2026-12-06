@@ -1,0 +1,58 @@
+name: Critical Dependency Audit
+
+on:
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  audit-and-fix:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Fix compatible critical updates
+        run: npm run audit:critical:fix
+
+      - name: Check for dependency changes
+        id: changes
+        shell: bash
+        run: |
+          if git diff --quiet -- package.json package-lock.json; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build updated application
+        if: steps.changes.outputs.changed == 'true'
+        run: npm run react:build
+
+      - name: Create pull request
+        if: steps.changes.outputs.changed == 'true'
+        uses: peter-evans/create-pull-request@v7
+        with:
+          branch: automation/critical-npm-dependency-fixes
+          delete-branch: true
+          commit-message: "fix: update critical npm dependencies"
+          title: "fix: update critical npm dependencies"
+          body: |
+            A weekly npm audit detected fixable CRITICAL dependency vulnerabilities.
+
+            This PR updates only packages reported as CRITICAL with compatible npm updates.
+            Review the lockfile changes and CI results before merging.

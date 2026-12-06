@@ -9,7 +9,7 @@ import {
 import { logError } from "../../lib/logger.js";
 import { matchesEntryFilter } from "../../lib/entryFilters.js";
 import { isRecurringActiveInMonth } from "../../lib/recurring.js";
-import { getAvatarHue, getTypeLabel } from "../../lib/entryAvatar.js";
+import { getTypeLabel } from "../../lib/entryAvatar.js";
 
 function formatDailyCategory(row) {
   if (!row.categoryDisplay) return "-";
@@ -486,7 +486,6 @@ setPendingDeletePopup((current) => (current?.id === id ? null : current));
               <li
                 key={`daily-${row.id}`}
                 className={`entry-item entry-item--${type} ${isPendingDelete ? "entry-item--pending-delete" : ""}`}
-                style={{ "--avatar-hue": getAvatarHue(row.categoryDisplay || row.title) }}
               >
                 {isPendingDelete && (
                   <span className="entry-delete-progress" style={{ width: `${progress}%` }} aria-hidden="true" />

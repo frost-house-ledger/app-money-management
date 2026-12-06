@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { api } from "../../lib/api.js";
-import { formatCurrency } from "../../lib/currency.js";
+import { convertBaseAmountToDisplay, formatCurrency } from "../../lib/currency.js";
 import SavingsSimulationPanel from "./SavingsSimulationPanel.jsx";
 import { logError } from "../../lib/logger.js";
 import { isRecurringActiveInMonth } from "../../lib/recurring.js";
@@ -40,7 +40,15 @@ function endOfMonth(month) {
   return `${month}-${String(new Date(Date.UTC(year, monthNumber, 0)).getUTCDate()).padStart(2, "0")}`;
 }
 
-export default function StatisticsSummaryPage({ selectedMonth, selectedCurrency, exchangeRates, t, currentBalance, currentBalanceDate, showSimulation = false, setShowSimulation = () => {} }) {
+function formatCompactAmount(value, currency, rates, locale) {
+  const amount = convertBaseAmountToDisplay(value, currency, rates);
+  return new Intl.NumberFormat(locale || undefined, {
+    notation: "compact",
+    maximumFractionDigits: 1
+  }).format(amount);
+}
+
+export default function StatisticsSummaryPage({ selectedMonth, setSelectedMonth = () => {}, selectedCurrency, exchangeRates, locale, t, currentBalance, currentBalanceDate, showSimulation = false, setShowSimulation = () => {} }) {
   const fallbackYear = String(new Date().getFullYear());
   const year = /^\d{4}-\d{2}$/.test(selectedMonth || "") ? selectedMonth.slice(0, 4) : fallbackYear;
   const [rows, setRows] = useState([]);
@@ -50,9 +58,7 @@ export default function StatisticsSummaryPage({ selectedMonth, selectedCurrency,
   const [recurringItems, setRecurringItems] = useState([]);
   const [dailyLoadState, setDailyLoadState] = useState("loading");
   const [monthlyTableOpen, setMonthlyTableOpen] = useState(true);
-  const [dailyTableOpen, setDailyTableOpen] = useState(true);
-  const [dailyFromDate, setDailyFromDate] = useState("");
-  const [dailyToDate, setDailyToDate] = useState("");
+  const [selectedCalendarDate, setSelectedCalendarDate] = useState("");
   const standaloneBalance = currentBalance === undefined;
   const [legacyBalance] = useState(() => localStorage.getItem("analysis:currentBalance") || "");
   const balanceValue = standaloneBalance ? legacyBalance : currentBalance;
@@ -193,57 +199,124 @@ export default function StatisticsSummaryPage({ selectedMonth, selectedCurrency,
     }
   }, [balanceValue, currentBalanceDate, dailyEntries, recurringItems, rowsNetSeries.labels]);
 
-  const dailyBalanceRows = useMemo(() => {
-    try {
-      const baselineDate = String(currentBalanceDate || "");
-      const yearStart = `${year}-01-01`;
-      const yearEnd = `${year}-12-31`;
-      const startDate = baselineDate >= yearStart && baselineDate <= yearEnd ? baselineDate : yearStart;
-      const entriesByDate = new Map();
-      for (const entry of dailyEntries) {
-        const date = String(entry.entryDate || "");
-        if (date < startDate || date > yearEnd) continue;
-        const net = entry.type === "income" ? Number(entry.amount || 0) : entry.type === "fee" ? -Number(entry.amount || 0) : 0;
-        entriesByDate.set(date, (entriesByDate.get(date) || 0) + net);
-      }
+  const calendarMonth = /^\d{4}-\d{2}$/.test(selectedMonth || "")
+    ? selectedMonth
+    : `${fallbackYear}-${String(new Date().getMonth() + 1).padStart(2, "0")}`;
+  const calendarModel = useMemo(() => {
+    const [calendarYear, monthNumber] = calendarMonth.split("-").map(Number);
+    const daysInMonth = new Date(Date.UTC(calendarYear, monthNumber, 0)).getUTCDate();
+    const firstWeekday = new Date(Date.UTC(calendarYear, monthNumber - 1, 1)).getUTCDay();
+    const totalsByDate = {};
+    const dailyNetByDate = new Map();
+    const recurringNetByMonth = new Map();
 
-      const recurringByMonth = new Map();
-      for (let monthIndex = 1; monthIndex <= 12; monthIndex += 1) {
-        const month = `${year}-${String(monthIndex).padStart(2, "0")}`;
-        const monthTotal = recurringItems
-          .filter((item) => isRecurringActiveInMonth(item, month))
-          .reduce((total, item) => {
-            const net = item.type === "income" ? Number(item.amount || 0) : item.type === "fee" ? -Number(item.amount || 0) : 0;
-            return total + net;
-          }, 0);
-        recurringByMonth.set(month, monthTotal);
+    function getDateTotals(date) {
+      if (!totalsByDate[date]) {
+        totalsByDate[date] = { fee: 0, income: 0, investment: 0, hasRecurring: false };
       }
-
-      const rowsForDays = [];
-      let running = Number(balanceValue || 0);
-      for (let date = new Date(`${startDate}T00:00:00`); date <= new Date(`${yearEnd}T00:00:00`); date.setDate(date.getDate() + 1)) {
-        const isoDate = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
-        const month = isoDate.slice(0, 7);
-        const net = (date.getDate() === 1 ? recurringByMonth.get(month) || 0 : 0) + (entriesByDate.get(isoDate) || 0);
-        running += net;
-        rowsForDays.push({ date: isoDate, net, balance: running });
-      }
-      return rowsForDays;
-    } catch (err) {
-      logError("StatisticsSummaryPage.dailyBalanceRows", err);
-      return [];
+      return totalsByDate[date];
     }
-  }, [balanceValue, currentBalanceDate, dailyEntries, recurringItems, year]);
 
-  const dailyDateRangeInvalid = Boolean(dailyFromDate && dailyToDate && dailyFromDate > dailyToDate);
-  const filteredDailyBalanceRows = useMemo(() => {
-    if (dailyDateRangeInvalid) return [];
-    return dailyBalanceRows.filter((row) => {
-      if (dailyFromDate && row.date < dailyFromDate) return false;
-      if (dailyToDate && row.date > dailyToDate) return false;
-      return true;
+    for (const entry of dailyEntries) {
+      const date = String(entry.entryDate || "");
+      if (!date.startsWith(`${calendarYear}-`)) continue;
+      if (entry.type === "fee" || entry.type === "income" || entry.type === "investment") {
+        if (date.startsWith(`${calendarMonth}-`)) {
+          getDateTotals(date)[entry.type] += Number(entry.amount || 0);
+        }
+      }
+      if (entry.type === "income" || entry.type === "fee") {
+        const net = entry.type === "income" ? Number(entry.amount || 0) : -Number(entry.amount || 0);
+        dailyNetByDate.set(date, (dailyNetByDate.get(date) || 0) + net);
+      }
+    }
+
+    const firstOfMonth = `${calendarMonth}-01`;
+    for (const item of recurringItems) {
+      if (item.type !== "fee" && item.type !== "income" && item.type !== "investment") continue;
+      for (let monthIndex = 1; monthIndex <= 12; monthIndex += 1) {
+        const month = `${calendarYear}-${String(monthIndex).padStart(2, "0")}`;
+        if (!isRecurringActiveInMonth(item, month)) continue;
+        const amount = Number(item.amount || 0);
+        if (month === calendarMonth) {
+          const totals = getDateTotals(firstOfMonth);
+          totals[item.type] += amount;
+          totals.hasRecurring = true;
+        }
+        if (item.type === "income" || item.type === "fee") {
+          const net = item.type === "income" ? amount : -amount;
+          recurringNetByMonth.set(month, (recurringNetByMonth.get(month) || 0) + net);
+        }
+      }
+    }
+
+    const balanceByDate = {};
+    const baselineDate = String(currentBalanceDate || "");
+    const yearStart = `${calendarYear}-01-01`;
+    const yearEnd = `${calendarYear}-12-31`;
+    const hasBalanceBaseline =
+      String(balanceValue ?? "").trim() !== "" &&
+      /^\d{4}-\d{2}-\d{2}$/.test(baselineDate) &&
+      baselineDate.startsWith(`${calendarYear}-`);
+    if (hasBalanceBaseline) {
+      const netOnDate = (date) => {
+        const recurringNet = date.endsWith("-01")
+          ? recurringNetByMonth.get(date.slice(0, 7)) || 0
+          : 0;
+        return recurringNet + (dailyNetByDate.get(date) || 0);
+      };
+      const baselineBalance = Number(balanceValue || 0);
+      balanceByDate[baselineDate] = baselineBalance;
+
+      let runningBalance = baselineBalance;
+      for (let date = addDays(baselineDate, 1); date <= yearEnd; date = addDays(date, 1)) {
+        runningBalance += netOnDate(date);
+        balanceByDate[date] = runningBalance;
+      }
+
+      runningBalance = baselineBalance;
+      for (let date = addDays(baselineDate, -1); date >= yearStart; date = addDays(date, -1)) {
+        runningBalance -= netOnDate(addDays(date, 1));
+        balanceByDate[date] = runningBalance;
+      }
+    }
+
+    return { daysInMonth, firstWeekday, totalsByDate, balanceByDate, hasBalanceBaseline };
+  }, [balanceValue, calendarMonth, currentBalanceDate, dailyEntries, recurringItems]);
+
+  const weekdayLabels = useMemo(() => {
+    const formatter = new Intl.DateTimeFormat(locale || undefined, {
+      weekday: "short",
+      timeZone: "UTC"
     });
-  }, [dailyBalanceRows, dailyDateRangeInvalid, dailyFromDate, dailyToDate]);
+    return Array.from({ length: 7 }, (_, index) =>
+      formatter.format(new Date(Date.UTC(2023, 0, index + 1)))
+    );
+  }, [locale]);
+
+  useEffect(() => {
+    setSelectedCalendarDate("");
+  }, [calendarMonth]);
+
+  const selectedDayTotals = selectedCalendarDate
+    ? calendarModel.totalsByDate[selectedCalendarDate] || { fee: 0, income: 0, investment: 0, hasRecurring: false }
+    : null;
+  const selectedDayBalance = selectedCalendarDate
+    ? calendarModel.balanceByDate[selectedCalendarDate]
+    : undefined;
+  const calendarMonthLabel = new Intl.DateTimeFormat(locale || undefined, {
+    year: "numeric",
+    month: "long",
+    timeZone: "UTC"
+  }).format(new Date(`${calendarMonth}-01T00:00:00Z`));
+
+  function changeCalendarMonth(offset) {
+    const [calendarYear, monthNumber] = calendarMonth.split("-").map(Number);
+    const nextMonth = new Date(Date.UTC(calendarYear, monthNumber - 1 + offset, 1));
+    setSelectedMonth(
+      `${nextMonth.getUTCFullYear()}-${String(nextMonth.getUTCMonth() + 1).padStart(2, "0")}`
+    );
+  }
 
   try {
     return (
@@ -365,64 +438,152 @@ export default function StatisticsSummaryPage({ selectedMonth, selectedCurrency,
             </table>
             </>}
 
-            {/* Daily balance trend section */}
-            <button type="button" className="statistics-collapse-button" onClick={() => setDailyTableOpen((open) => !open)}>
-              {dailyTableOpen ? "-" : "+"} {t.dailyBalanceTrendTitle || "Daily balance trend"}
-            </button>
-            {dailyTableOpen && (
-              <>
-              <div className="daily-balance-filter">
-                <div className="daily-balance-filter-heading">
-                  <strong>{t.dailyBalanceFilterTitle || "Time range"}</strong>
-                  <span>{t.dailyBalanceFilterHelp || "Leave blank to show the full year."}</span>
+            <section className="monthly-cashflow-calendar" aria-labelledby="monthly-cashflow-title">
+              <div className="monthly-cashflow-header">
+                <div>
+                  <h2 id="monthly-cashflow-title">{t.monthlyCashFlowCalendarTitle}</h2>
+                  <p>{t.monthlyCashFlowCalendarHelp}</p>
+                  {!calendarModel.hasBalanceBaseline && (
+                    <p className="monthly-calendar-baseline-note">{t.calendarBalanceNeedsBaseline}</p>
+                  )}
                 </div>
-                <label>
-                  {t.dateRangeFromLabel || "From"}
-                  <input type="date" value={dailyFromDate} onChange={(event) => setDailyFromDate(event.target.value)} />
-                </label>
-                <label>
-                  {t.dateRangeToLabel || "To"}
-                  <input type="date" value={dailyToDate} onChange={(event) => setDailyToDate(event.target.value)} />
-                </label>
-                <button
-                  type="button"
-                  className="secondary-button daily-balance-filter-clear"
-                  onClick={() => {
-                    setDailyFromDate("");
-                    setDailyToDate("");
-                  }}
-                >
-                  {t.dailyBalanceFilterReset || "Clear"}
-                </button>
+                <div className="monthly-cashflow-header-tools">
+                  <div className="monthly-calendar-month-nav">
+                    <button
+                      type="button"
+                      className="secondary-button"
+                      aria-label={t.calendarPreviousMonth}
+                      title={t.calendarPreviousMonth}
+                      onClick={() => changeCalendarMonth(-1)}
+                    >
+                      ‹
+                    </button>
+                    <strong>{calendarMonthLabel}</strong>
+                    <button
+                      type="button"
+                      className="secondary-button"
+                      aria-label={t.calendarNextMonth}
+                      title={t.calendarNextMonth}
+                      onClick={() => changeCalendarMonth(1)}
+                    >
+                      ›
+                    </button>
+                  </div>
+                  <div className="monthly-calendar-legend" aria-label={t.calendarLegendTitle}>
+                    <span><i className="calendar-legend-dot calendar-legend-dot--income" />{t.incomeSummaryLabel}</span>
+                    <span><i className="calendar-legend-dot calendar-legend-dot--outflow" />{t.spendingAndInvestmentLabel}</span>
+                    <span><i className="calendar-legend-dot calendar-legend-dot--balance" />{t.summaryBalance}</span>
+                  </div>
+                </div>
               </div>
-              {dailyDateRangeInvalid && <div className="error" role="alert">{t.dateRangeInvalid || "Start date must be before end date."}</div>}
+
               {dailyLoadState === "loading" ? (
                 <div className="subtext">{t.loadingLabel || "Loading..."}</div>
               ) : dailyLoadState === "error" ? (
-                <div className="error" role="alert">{t.errorLoadFailed || "Failed to load daily statistics."}</div>
+                <div className="error monthly-calendar-error" role="alert">
+                  <span>{t.errorLoadFailed || "Failed to load daily statistics."}</span>
+                  <button type="button" className="secondary-button" onClick={loadAnnualDailyEntries}>
+                    {t.actionRetry || "Retry"}
+                  </button>
+                </div>
               ) : (
-                <table className="app-table">
-                  <thead>
-                    <tr>
-                      <th>{t.dateLabel || "Date"}</th>
-                      <th>{t.monthComparisonLabel || "Change"}</th>
-                      <th>{t.summaryBalance || "Balance"}</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {filteredDailyBalanceRows.map((row) => (
-                      <tr key={row.date}>
-                        <td><strong>{row.date}</strong></td>
-                        <td className={row.net >= 0 ? "positive" : "negative"}>{formatDelta(row.net, selectedCurrency, exchangeRates)}</td>
-                        <td className={row.balance >= 0 ? "positive" : "negative"}>{formatCurrency(row.balance, selectedCurrency, exchangeRates)}</td>
-                      </tr>
+                <>
+                  <div className="monthly-calendar-weekdays" aria-hidden="true">
+                    {weekdayLabels.map((weekday, index) => (
+                      <span key={`${weekday}-${index}`}>{weekday}</span>
                     ))}
-                  </tbody>
-                </table>
+                  </div>
+                  <div className="monthly-calendar-grid">
+                    {Array.from({ length: calendarModel.firstWeekday }, (_, index) => (
+                      <span className="monthly-calendar-empty" key={`empty-${index}`} aria-hidden="true" />
+                    ))}
+                    {Array.from({ length: calendarModel.daysInMonth }, (_, index) => {
+                      const day = index + 1;
+                      const date = `${calendarMonth}-${String(day).padStart(2, "0")}`;
+                      const totals = calendarModel.totalsByDate[date] || { fee: 0, income: 0, investment: 0, hasRecurring: false };
+                      const outflow = totals.fee + totals.investment;
+                      const hasActivity = outflow > 0 || totals.income > 0;
+                      const balance = calendarModel.balanceByDate[date];
+                      const ariaLabel = `${date}. ${t.spendingAndInvestmentLabel}: ${formatCurrency(outflow, selectedCurrency, exchangeRates)}. ${t.incomeSummaryLabel}: ${formatCurrency(totals.income, selectedCurrency, exchangeRates)}.${balance == null ? "" : ` ${t.summaryBalance}: ${formatCurrency(balance, selectedCurrency, exchangeRates)}.`}`;
+
+                      return (
+                        <button
+                          type="button"
+                          className={`monthly-calendar-day ${hasActivity ? "has-activity" : ""} ${balance == null ? "" : "has-balance"} ${selectedCalendarDate === date ? "is-selected" : ""}`}
+                          key={date}
+                          aria-label={ariaLabel}
+                          aria-pressed={selectedCalendarDate === date}
+                          onClick={() => setSelectedCalendarDate(date)}
+                        >
+                          <span className="monthly-calendar-day-number">{day}</span>
+                          {(hasActivity || balance != null) && (
+                            <span className="monthly-calendar-day-flows">
+                              {outflow > 0 && (
+                                <span className="monthly-calendar-flow monthly-calendar-flow--outflow">
+                                  −{formatCompactAmount(outflow, selectedCurrency, exchangeRates, locale)}
+                                </span>
+                              )}
+                              {totals.income > 0 && (
+                                <span className="monthly-calendar-flow monthly-calendar-flow--income">
+                                  +{formatCompactAmount(totals.income, selectedCurrency, exchangeRates, locale)}
+                                </span>
+                              )}
+                              {balance != null && (
+                                <span className="monthly-calendar-flow monthly-calendar-flow--balance">
+                                  ={formatCompactAmount(balance, selectedCurrency, exchangeRates, locale)}
+                                </span>
+                              )}
+                            </span>
+                          )}
+                          {totals.hasRecurring && (
+                            <span className="monthly-calendar-recurring" title={t.calendarIncludesRecurring}>↻</span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {selectedCalendarDate && selectedDayTotals && (
+                    <div className="monthly-calendar-day-details" aria-live="polite">
+                      <div className="monthly-calendar-day-details-head">
+                        <h3>
+                          {new Intl.DateTimeFormat(locale || undefined, {
+                            dateStyle: "full",
+                            timeZone: "UTC"
+                          }).format(new Date(`${selectedCalendarDate}T00:00:00Z`))}
+                        </h3>
+                        {selectedDayTotals.hasRecurring && (
+                          <span>{t.calendarIncludesRecurring}</span>
+                        )}
+                      </div>
+                      <div className="monthly-calendar-day-breakdown">
+                        <div>
+                          <span>{t.summaryFee}</span>
+                          <strong>{formatCurrency(selectedDayTotals.fee, selectedCurrency, exchangeRates)}</strong>
+                        </div>
+                        <div>
+                          <span>{t.typeInvestment}</span>
+                          <strong>{formatCurrency(selectedDayTotals.investment, selectedCurrency, exchangeRates)}</strong>
+                        </div>
+                        <div>
+                          <span>{t.incomeSummaryLabel}</span>
+                          <strong>{formatCurrency(selectedDayTotals.income, selectedCurrency, exchangeRates)}</strong>
+                        </div>
+                        <div>
+                          <span>{t.summaryBalance}</span>
+                          <strong>
+                            {selectedDayBalance == null
+                              ? "—"
+                              : formatCurrency(selectedDayBalance, selectedCurrency, exchangeRates)}
+                          </strong>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </>
               )}
-              </>
-            )}
             </section>
+          </section>
           )}
 
           {/* Simulation button / panel toggle */}

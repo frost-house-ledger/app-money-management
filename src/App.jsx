@@ -489,11 +489,6 @@ export default function App() {
   }, [categories, locale]);
 
   const localeTag = locale === "de" ? "de-DE" : locale === "en" ? "en-UK" : "ja-JP";
-  const todayLabel = new Date().toLocaleDateString(localeTag, {
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit"
-  });
   const selectedMonthLabel = (() => {
     const match = /^(\d{4})-(\d{2})$/.exec(selectedMonth || "");
     if (!match) {
@@ -1084,75 +1079,64 @@ export default function App() {
       `}</style>
 
       {!isStatisticsSimulation && <>
-      {/* Today's date and current month income/expense snapshot */}
+      {/* Current month expenses and investments, plus income */}
       <section className="card main-snapshot spend-hero">
-        <div className="spend-hero-head">
-          <span className="spend-hero-label">{formatMessage(t.thisMonthExpenseLabel, { month: selectedMonthLabel })}</span>
-          <span className="spend-hero-pill" title={t.todayLabel}>{todayLabel}</span>
-        </div>
-        <strong className="spend-hero-amount">
-          {formatCurrency(monthlySummary?.fee || 0, selectedCurrency, exchangeRates)}
-        </strong>
-        <div className="spend-hero-stats">
+        <input
+          className="spend-hero-month-picker"
+          type="month"
+          aria-label={t.chartMonthLabel}
+          title={t.chartMonthHelp}
+          value={selectedMonth}
+          onChange={(e) => setSelectedMonth(e.target.value)}
+        />
+        <div className="spend-hero-stats spend-hero-stats--balanced">
           <div className="snapshot-item">
-            <span>{formatMessage(t.thisMonthIncomeLabel, { month: selectedMonthLabel })}</span>
-            <strong>{formatCurrency(monthlySummary?.income || 0, selectedCurrency, exchangeRates)}</strong>
+            <span>{t.spendingAndInvestmentLabel}</span>
+            <strong>
+              {formatCurrency(
+                Number(monthlySummary?.fee || 0) + Number(monthlySummary?.investment || 0),
+                selectedCurrency,
+                exchangeRates
+              )}
+            </strong>
           </div>
           <div className="snapshot-item">
-            <span>{formatMessage(t.thisMonthInvestmentLabel, { month: selectedMonthLabel })}</span>
-            <strong>{formatCurrency(monthlySummary?.investment || 0, selectedCurrency, exchangeRates)}</strong>
+            <span>{t.incomeSummaryLabel}</span>
+            <strong>{formatCurrency(monthlySummary?.income || 0, selectedCurrency, exchangeRates)}</strong>
           </div>
         </div>
       </section>
 
-      {/* Month select for all tabs */}
-      <section className="chart-month-toolbar">
-        <table className="toolbar-field-help" aria-label={t.inputDescriptionTitle || "Input descriptions"}>
-          <tbody>
-            <tr>
-              <th scope="row">{t.chartMonthLabel}</th>
-              <td>
-                <div className="chart-month-controls">
-                  <input
-                    type="month"
-                    value={selectedMonth}
-                    onChange={(e) => setSelectedMonth(e.target.value)}
-                  />
-                </div>
-              </td>
-              <td>{t.chartMonthHelp}</td>
-            </tr>
-            <tr>
-              <th scope="row">{t.dateLabel || "Date"}</th>
-              <td>
-                <input
-                  type="date"
-                  value={currentBalanceDate}
-                  onChange={(e) => setCurrentBalanceDate(e.target.value)}
-                />
-              </td>
-              <td>{t.balanceDateHelp}</td>
-            </tr>
-            <tr>
-              <th scope="row">{t.amountLabel || "Amount"}</th>
-              <td>
-                <div className="toolbar-control-stack">
-                  <input
-                    type="number"
-                    min="0"
-                    value={currentBalance}
-                    onChange={(e) => setCurrentBalance(e.target.value)}
-                    placeholder="0"
-                  />
-                  <button type="button" className="secondary-button" onClick={saveCurrentBalance}>
-                    {t.saveLabel || "Save balance"}
-                  </button>
-                </div>
-              </td>
-              <td>{t.balanceAmountHelp} {t.balanceSaveHelp}</td>
-            </tr>
-          </tbody>
-        </table>
+      <section className="card balance-baseline-card" aria-labelledby="balance-baseline-title">
+        <div className="balance-baseline-header">
+          <div>
+            <h2 id="balance-baseline-title">{t.balanceBaselineTitle}</h2>
+            <p>{t.balanceBaselineHelp}</p>
+          </div>
+        </div>
+        <div className="balance-baseline-controls">
+          <label>
+            <span>{t.dateLabel || "Date"}</span>
+            <input
+              type="date"
+              value={currentBalanceDate}
+              onChange={(e) => setCurrentBalanceDate(e.target.value)}
+            />
+          </label>
+          <label>
+            <span>{t.amountLabel || "Amount"}</span>
+            <input
+              type="number"
+              min="0"
+              value={currentBalance}
+              onChange={(e) => setCurrentBalance(e.target.value)}
+              placeholder="0"
+            />
+          </label>
+          <button type="button" className="secondary-button" onClick={saveCurrentBalance}>
+            {t.saveBalanceLabel}
+          </button>
+        </div>
       </section>
 
       {/* Page view tabs */}
@@ -1222,8 +1206,11 @@ export default function App() {
       {activePage === "chart" ? (
         <StatisticsSummaryPage
           selectedMonth={selectedMonth}
+          setSelectedMonth={setSelectedMonth}
           selectedCurrency={selectedCurrency}
           exchangeRates={exchangeRates}
+          locale={localeTag}
+          locale={localeTag}
           t={t}
           currentBalance={currentBalance}
           currentBalanceDate={currentBalanceDate}

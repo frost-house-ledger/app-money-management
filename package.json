@@ -18,6 +18,7 @@
     "generate:icons": "node ./scripts/generate-icons.cjs",
     "release": "node ./scripts/release.cjs",
     "dist:win:all": "npm run tauri:build && npm run tauri:build:x86",
+    "audit:critical:fix": "node ./scripts/fix-critical-dependencies.mjs",
     "test": "jest",
     "android:build": "npm run react:build && npx cap copy android && npx cap open android",
     "android:sync": "npm run react:build && npx cap sync android",
@@ -53,11 +54,12 @@
     "identity-obj-proxy": "^3.0.0",
     "jest": "^30.5.1",
     "jest-environment-jsdom": "^30.5.1",
-    "tar": ">=7.5.22",
+    "tar": "^8.1.3",
     "typescript": "^7.0.2",
-    "vite": "^8.2.2"
+    "vite": "^8.4.1"
   },
   "overrides": {
-    "@babel/core": "8.0.1"
+    "@babel/core": "8.0.1",
+    "tar": "$tar"
   }
 }
