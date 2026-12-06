@@ -1075,9 +1075,9 @@ export default function App() {
         }
 
         .brand-title-icon {
-          color: #8be9fd;
+          color: #4fb3f0;
           font-size: 0.72em;
-          filter: drop-shadow(0 0 10px rgba(139, 233, 253, 0.75));
+          filter: drop-shadow(0 0 10px rgba(79, 179, 240, 0.55));
           transform: translateY(-0.06em);
         }
 
@@ -1085,22 +1085,23 @@ export default function App() {
 
       {!isStatisticsSimulation && <>
       {/* Today's date and current month income/expense snapshot */}
-      <section className="card main-snapshot">
-        <div className="snapshot-item">
-          <span>{t.todayLabel}</span>
-          <strong>{todayLabel}</strong>
+      <section className="card main-snapshot spend-hero">
+        <div className="spend-hero-head">
+          <span className="spend-hero-label">{formatMessage(t.thisMonthExpenseLabel, { month: selectedMonthLabel })}</span>
+          <span className="spend-hero-pill" title={t.todayLabel}>{todayLabel}</span>
         </div>
-        <div className="snapshot-item">
-          <span>{formatMessage(t.thisMonthExpenseLabel, { month: selectedMonthLabel })}</span>
-          <strong>{formatCurrency(monthlySummary?.fee || 0, selectedCurrency, exchangeRates)}</strong>
-        </div>
-        <div className="snapshot-item">
-          <span>{formatMessage(t.thisMonthIncomeLabel, { month: selectedMonthLabel })}</span>
-          <strong>{formatCurrency(monthlySummary?.income || 0, selectedCurrency, exchangeRates)}</strong>
-        </div>
-        <div className="snapshot-item">
-          <span>{formatMessage(t.thisMonthInvestmentLabel, { month: selectedMonthLabel })}</span>
-          <strong>{formatCurrency(monthlySummary?.investment || 0, selectedCurrency, exchangeRates)}</strong>
+        <strong className="spend-hero-amount">
+          {formatCurrency(monthlySummary?.fee || 0, selectedCurrency, exchangeRates)}
+        </strong>
+        <div className="spend-hero-stats">
+          <div className="snapshot-item">
+            <span>{formatMessage(t.thisMonthIncomeLabel, { month: selectedMonthLabel })}</span>
+            <strong>{formatCurrency(monthlySummary?.income || 0, selectedCurrency, exchangeRates)}</strong>
+          </div>
+          <div className="snapshot-item">
+            <span>{formatMessage(t.thisMonthInvestmentLabel, { month: selectedMonthLabel })}</span>
+            <strong>{formatCurrency(monthlySummary?.investment || 0, selectedCurrency, exchangeRates)}</strong>
+          </div>
         </div>
       </section>
 

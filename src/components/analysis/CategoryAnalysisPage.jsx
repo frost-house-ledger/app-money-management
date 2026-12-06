@@ -343,8 +343,8 @@ export default function CategoryAnalysisPage({ selectedMonth, range, selectedCur
                   },
                 },
                 scales: {
-                  x: { stacked: true, grid: { color: "rgba(255,255,255,0.07)" }, ticks: { color: "#8fa8c8" } },
-                  y: { stacked: true, grid: { color: "rgba(255,255,255,0.07)" }, ticks: { color: "#8fa8c8" } },
+                  x: { stacked: true, grid: { color: "rgba(255,255,255,0.07)" }, ticks: { color: "#9dbbd8" } },
+                  y: { stacked: true, grid: { color: "rgba(255,255,255,0.07)" }, ticks: { color: "#9dbbd8" } },
                 },
               }}
               width={680}
@@ -355,7 +355,7 @@ export default function CategoryAnalysisPage({ selectedMonth, range, selectedCur
             {trendKeys.map((key, idx) => (
               <div key={key} style={{ display: "flex", alignItems: "center", gap: 8, fontSize: "0.875rem", flexShrink: 0 }}>
                 <div style={{ width: 14, height: 14, backgroundColor: COLORS[idx % COLORS.length], borderRadius: 2, flexShrink: 0 }}></div>
-                <span style={{ color: "#8fa8c8", whiteSpace: "nowrap" }}>{key}</span>
+                <span style={{ color: "#9dbbd8", whiteSpace: "nowrap" }}>{key}</span>
               </div>
             ))}
           </div>

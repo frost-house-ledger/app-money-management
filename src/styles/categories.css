@@ -48,7 +48,7 @@
   display: grid;
   place-items: center;
   padding: 20px;
-  background: rgba(5, 13, 24, 0.72);
+  background: rgba(4, 12, 24, 0.62);
 }
 
 .category-manager-modal {
@@ -64,25 +64,26 @@
   width: 100%;
   min-width: 0;
   table-layout: fixed;
-  border: 1px solid rgba(188, 212, 238, 0.22);
+  border: 1px solid var(--line);
   border-radius: 10px;
   overflow: hidden;
 }
 
 .category-table thead th {
   padding: 9px 12px;
-  background: linear-gradient(135deg, #116ba9, #0d568b);
+  background: linear-gradient(135deg, #3a9be6, #62bff0);
+  color: #fff;
   border-bottom: 1px solid rgba(255, 255, 255, 0.14);
   letter-spacing: 0.02em;
   white-space: nowrap;
 }
 
-.category-table tbody tr { background: rgba(255, 255, 255, 0.035); }
-.category-table tbody tr:nth-child(even) { background: rgba(255, 255, 255, 0.065); }
-.category-table tbody tr:hover { background: rgba(91, 168, 232, 0.14); }
+.category-table tbody tr { background: rgba(255, 255, 255, 0.04); }
+.category-table tbody tr:nth-child(even) { background: rgba(255, 255, 255, 0.07); }
+.category-table tbody tr:hover { background: rgba(58, 165, 240, 0.16); }
 .category-table tbody td {
   padding: 9px 12px;
-  border-bottom: 1px solid rgba(188, 212, 238, 0.12);
+  border-bottom: 1px solid var(--line);
 }
 .category-table tbody tr:last-child td { border-bottom: 0; }
 
@@ -109,13 +110,13 @@
 }
 
 .category-status.is-active {
-  color: #b9f1dd;
-  background: rgba(47, 188, 157, 0.16);
+  color: #7ff0c8;
+  background: rgba(78, 224, 176, 0.14);
   border-color: rgba(47, 188, 157, 0.35);
 }
 
 .category-status.is-inactive {
-  color: #f7c8bd;
+  color: #ffb3bf;
   background: rgba(249, 127, 105, 0.14);
   border-color: rgba(249, 127, 105, 0.3);
 }

@@ -9,6 +9,22 @@ import {
 import { thisMonth } from "../../lib/date.js";
 import { logError } from "../../lib/logger.js";
 import { matchesEntryFilter } from "../../lib/entryFilters.js";
+import { getAvatarHue, getInitials, getTypeLabel } from "../../lib/entryAvatar.js";
+
+function formatFrequency(frequency, t) {
+  const f = String(frequency || "monthly").trim().toLowerCase();
+  if (f === "annual" || f === "yearly") return t.frequencyAnnual || "Annual";
+  if (f === "monthly" || f === "month") return t.frequencyMonthly || "Monthly";
+  return frequency;
+}
+
+function formatRecurringCategory(row) {
+  const display = row.categoryDisplay || "-";
+  // Avoid double icons when categoryDisplay already starts with an emoji.
+  if (display !== "-" && display.match(/^[\p{Emoji}]/u)) return display;
+  const fallbackIcon = row.type === "income" ? "💼" : row.type === "investment" ? "📊" : "🍽️";
+  return `${row.categoryIcon || fallbackIcon} ${display}`;
+}
 
 export default function RecurringSection({
   recurringForm,
@@ -293,46 +309,65 @@ setPendingDeletePopup((current) => (current?.id === id ? null : current));
 
     try {
       return (
-        <article className="card">
-          <h2>{recurringTitle}</h2>
+        <article className="card entry-card">
+          <div className="entry-card-head">
+            <h2>{recurringTitle}</h2>
+            <span className="entry-count">{visibleRecurring.length}</span>
+          </div>
           {inlineError && <p className="error">{inlineError}</p>}
 
-          {/* a table for monthly and annual expense, income */}
-          <table className="app-table recurring-table">
-            <thead>
-              <tr>
-                <th>{t.actionsLabel || "Actions"}</th>
-                <th>{t.recurringStartMonthLabel || "Start"}</th>
-                <th>{t.recurringEndMonthLabel || "End"}</th>
-                <th>{t.typeLabel || "Type"}</th>
-                <th>{t.frequencyLabel || "Frequency"}</th>
-                <th>{t.categoryLabel || "Category"}</th>
-                <th>{t.amountLabel || "Amount"}</th>
-                <th>{t.titleLabel || "Title"}</th>
-                <th>{t.noteLabel || "Note"}</th>
-              </tr>
-            </thead>
-            <tbody>
+          {visibleRecurring.length === 0 ? (
+            <p className="entry-empty">{t.noEntries || "No entries yet"}</p>
+          ) : (
+            <ul className="entry-list">
               {visibleRecurring.map((row) => {
                 const isPendingDelete = pendingDeleteIds.includes(row.id);
                 const isExpired = isExpiredRecurring(row);
                 const progress = deleteProgress[row.id] || 0;
-                const progressStyle = isPendingDelete ? {
-                  background: `linear-gradient(to right, rgba(239, 68, 68, 0.2) 0%, rgba(239, 68, 68, 0.2) ${progress}%, transparent ${progress}%, transparent 100%)`,
-                  transition: 'background 50ms linear'
-                } : {};
+                const type = row.type || "fee";
+                const period = `${row.startMonth || "-"} → ${row.endMonth || "∞"}`;
 
                 return (
-                  <tr
+                  <li
                     key={`rec-${row.id}`}
-                    className={`${inlineEditId === row.id ? "recurring-list-item--editing" : ""} ${isPendingDelete ? "recurring-list-item--pending-delete" : ""} ${isExpired ? "recurring-list-item--expired" : ""}`}
-                    style={progressStyle}
+                    className={`entry-item entry-item--${type} ${isPendingDelete ? "entry-item--pending-delete" : ""} ${isExpired ? "entry-item--expired" : ""}`}
+                    style={{ "--avatar-hue": getAvatarHue(row.title || row.categoryDisplay) }}
+                    title={isExpired ? t.recurringExpiredLabel : undefined}
                   >
-                    <td style={{ whiteSpace: 'nowrap' }}>
+                    {isPendingDelete && (
+                      <span className="entry-delete-progress" style={{ width: `${progress}%` }} aria-hidden="true" />
+                    )}
+                    <span className="entry-avatar" aria-hidden="true">{getInitials(row.title)}</span>
+
+                    <div className="entry-main">
+                      <div className="entry-title-row">
+                        <strong className="entry-title">{row.title}</strong>
+                        {row.type === "income" && row.isSalary ? <span aria-hidden="true">💼</span> : null}
+                      </div>
+                      <div className="entry-meta">
+                        <span className="entry-category">{formatRecurringCategory(row)}</span>
+                        <span className="entry-period">📅 {period}</span>
+                        {row.note && (
+                          <span className="entry-note">{row.note.length > 40 ? `${row.note.slice(0, 40)}…` : row.note}</span>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="entry-side">
+                      <strong className="entry-amount">
+                        {row.amount == null ? "-" : formatCurrency(row.amount, selectedCurrency, exchangeRates)}
+                      </strong>
+                      <span className="entry-side-badges">
+                        <span className="entry-frequency">{formatFrequency(row.frequency, t)}</span>
+                        <span className={`entry-badge entry-badge--${isExpired ? "expired" : type}`}>{getTypeLabel(type, t)}</span>
+                      </span>
+                    </div>
+
+                    <div className="entry-actions">
                       {isPendingDelete ? (
                         <>
-                          <button className="inline-action" onClick={() => cancelPendingDelete(row.id)}>{t.restoreButton}</button>
-                          <div style={{ fontSize: '0.75rem', color: 'var(--ink-2)', marginTop: '4px' }}>{Math.round(progress)}%</div>
+                          <button type="button" className="inline-action" onClick={() => cancelPendingDelete(row.id)}>{t.restoreButton}</button>
+                          <span className="entry-progress-text">{Math.round(progress)}%</span>
                         </>
                       ) : (
                         <>
@@ -356,82 +391,12 @@ setPendingDeletePopup((current) => (current?.id === id ? null : current));
                           </button>
                         </>
                       )}
-                    </td>
-                    {inlineEditId === row.id ? (
-                      <>
-                        <td><input type="month" value={inlineForm.startMonth} onChange={(e) => setInlineForm((c) => ({ ...c, startMonth: e.target.value }))} /></td>
-                        <td><input type="month" value={inlineForm.endMonth || ""} onChange={(e) => setInlineForm((c) => ({ ...c, endMonth: e.target.value }))} /></td>
-                        <td>
-                          <select value={inlineForm.type} onChange={(e) => { const next = e.target.value; setInlineForm((c) => ({ ...c, type: next, categoryId: next === 'fee' ? c.categoryId || dailyCategoryOptions[0]?.id || 'food' : next === 'investment' ? 'investment' : next === 'income' ? 'salary' : '' })); }}>
-                            <option value="fee">{t.typeFee}</option>
-                            <option value="income">{t.typeIncome}</option>
-                            <option value="investment">{t.typeInvestment}</option>
-                          </select>
-                        </td>
-                        <td>
-                          <select value={inlineForm.frequency || 'monthly'} onChange={(e) => setInlineForm((c) => ({ ...c, frequency: e.target.value }))}>
-                            <option value="monthly">{t.frequencyMonthly || 'Monthly'}</option>
-                            <option value="annual">{t.frequencyAnnual || 'Annual'}</option>
-                          </select>
-                        </td>
-                        <td>
-                          <select value={inlineForm.categoryId || ''} onChange={(e) => setInlineForm((c) => ({ ...c, categoryId: e.target.value }))} disabled={inlineForm.type !== 'fee'}>
-                            {inlineForm.type === 'investment' ? (
-                              <option value="investment">📊 {t.typeInvestment}</option>
-                            ) : inlineForm.type === 'income' ? (
-                              <option value="salary">💼 {t.typeIncome}</option>
-                            ) : (
-                              dailyCategoryOptions.map((cat) => <option key={cat.id} value={cat.id}>{cat.icon || '🏷️'} {cat.label}</option>)
-                            )}
-                          </select>
-                        </td>
-                        <td><input type="text" value={inlineForm.title} onChange={(e) => setInlineForm((c) => ({ ...c, title: e.target.value }))} placeholder={t.recurringTitlePlaceholder} /></td>
-                        <td style={{ textAlign: 'left' }}><input type="text" inputMode="decimal" value={formatNumericInput(inlineForm.amount)} onChange={(e) => setInlineForm((c) => ({ ...c, amount: sanitizeNumericInput(e.target.value) }))} placeholder={t.recurringAmountPlaceholder} /></td>
-                        <td><input type="text" value={inlineForm.note || ''} onChange={(e) => setInlineForm((c) => ({ ...c, note: e.target.value }))} placeholder={t.dailyNotePlaceholder} /></td>
-                      </>
-                    ) : (
-                      <>
-                        <td>{row.startMonth}</td>
-                        <td>{row.endMonth || '-'}</td>
-                        <td>{row.type}</td>
-                        
-                        {/* expense or income */}
-                        <td>
-                          {(function() {
-                            try {
-                              const f = String(row.frequency || 'monthly').trim().toLowerCase();
-                              if (f === 'annual' || f === 'yearly') return t.frequencyAnnual || 'Annual';
-                              if (f === 'monthly' || f === 'month') return t.frequencyMonthly || 'Monthly';
-                              return row.frequency;
-                            } catch (e) {
-                              return row.frequency || '-';
-                            }
-                          })()}
-                        </td>
-
-                        <td>{(() => {
-                          // Avoid double icons: if categoryDisplay already starts with an icon, don't add categoryIcon
-                          const display = row.categoryDisplay || '-';
-                          if (display !== '-' && display.match(/^[\p{Emoji}]/u)) {
-                            return display;
-                          }
-                          const fallbackIcon = row.type === 'income'
-                            ? '💼'
-                            : row.type === 'investment'
-                              ? '📊'
-                              : '🍽️';
-                          return `${row.categoryIcon || fallbackIcon} ${display}`;
-                        })()}</td>
-                        <td style={{ textAlign: 'left' }}>{row.amount == null ? '-' : formatCurrency(row.amount, selectedCurrency, exchangeRates)}</td>
-                        <td>{row.title}{row.type === 'income' && row.isSalary ? <span style={{ marginLeft: 6 }}>💼</span> : null}</td>
-                        <td>{row.note ? (row.note.length > 40 ? row.note.slice(0,40) + '…' : row.note) : '-'}</td>
-                      </>
-                    )}
-                  </tr>
+                    </div>
+                  </li>
                 );
               })}
-            </tbody>
-          </table>
+            </ul>
+          )}
 
           {/* Delete pending popup */}
           {pendingDeletePopup && createPortal(

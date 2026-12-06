@@ -134,6 +134,7 @@ export const TRANSLATIONS = {
   frequencyLabel: { jp: "周期", en: "Frequency", de: "Frequenz", es: "Frecuencia", pt: "Frequência", it: "Frequenza", fr: "Fréquence", ru: "Частота", tw: "週期", ko: "주기", ar: "التردد" },
   frequencyMonthly: { jp: "月次", en: "Monthly", de: "Monatlich", es: "Mensual", pt: "Mensal", it: "Mensile", fr: "Mensuel", ru: "Ежемесячно", tw: "月次", ko: "월별", ar: "شهري" },
   frequencyAnnual: { jp: "年次", en: "Annual", de: "Jaehrlich", es: "Anual", pt: "Anual", it: "Annuale", fr: "Annuel", ru: "Ежегодно", tw: "年次", ko: "연간", ar: "سنوي" },
+  noEntries: { jp: "項目はまだありません", en: "No entries yet", de: "Noch keine Einträge", es: "Aún no hay registros", pt: "Ainda não há registros", it: "Nessuna voce ancora", fr: "Aucune entrée pour le moment", ru: "Записей пока нет", tw: "尚無項目", ko: "아직 항목이 없습니다", ar: "لا توجد إدخالات بعد" },
   actionsLabel: { jp: "操作", en: "Actions", de: "Aktionen", es: "Acciones", pt: "Ações", it: "Azioni", fr: "Actions", ru: "Действия", tw: "操作", ko: "동작", ar: "الإجراءات" },
 
   saveRecurringButton: { jp: "固定項目を保存", en: "Save recurring item", de: "Fixposten speichern", es: "Guardar ítem recurrente", pt: "Salvar item recorrente", it: "Salva voce ricorrente", fr: "Enregistrer l'élément récurrent", ru: "Сохранить повторяющийся элемент", tw: "儲存固定項目", ko: "반복 항목 저장", ar: "حفظ البند المتكرر" },

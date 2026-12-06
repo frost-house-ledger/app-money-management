@@ -5,14 +5,14 @@
 }
 
 .chart-card {
-  background: linear-gradient(180deg, rgba(34, 44, 60, 0.7), rgba(20, 28, 42, 0.7));
+  background: linear-gradient(180deg, rgba(24, 52, 82, 0.7), rgba(14, 33, 56, 0.7));
   border-radius: 12px;
 }
 
 .annual-header-card {
   margin-top: 8px;
   border-radius: 12px 12px 16px 16px;
-  box-shadow: 0 18px 36px rgba(6, 36, 60, 0.1);
+  box-shadow: 0 14px 30px rgba(2, 8, 20, 0.3);
 }
 
 .annual-list-head span {
@@ -84,9 +84,10 @@
   align-items: center;
   gap: 12px;
   padding: 12px;
-  background: var(--input-bg);
-  border: 1px solid var(--line);
-  border-radius: 8px;
+  background: linear-gradient(180deg, rgba(24, 52, 82, 0.72), rgba(14, 33, 56, 0.78));
+  backdrop-filter: blur(12px) saturate(1.2);
+  border: 1px solid rgba(160, 215, 255, 0.16);
+  border-radius: 18px;
   margin-bottom: 12px;
 }
 
@@ -207,7 +208,7 @@
   padding: 10px 12px;
   border: 1px solid var(--line);
   border-radius: 8px;
-  background: linear-gradient(180deg, rgba(45, 58, 76, 0.88), rgba(31, 42, 58, 0.88));
+  background: linear-gradient(180deg, rgba(28, 58, 90, 0.85), rgba(18, 40, 66, 0.85));
 }
 
 .daily-balance-filter-heading {
@@ -308,9 +309,9 @@
 .annual-header-card .month-input {
   padding: 8px 10px;
   border-radius: 8px;
-  border: 1px solid var(--line);
-  background: var(--input-bg);
-  color: var(--ink);
+  border: 1px solid var(--field-line);
+  background: var(--field-bg);
+  color: var(--field-ink);
   width: 160px;
 }
 

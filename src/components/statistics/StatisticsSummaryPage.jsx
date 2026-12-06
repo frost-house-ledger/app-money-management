@@ -299,7 +299,7 @@ export default function StatisticsSummaryPage({ selectedMonth, selectedCurrency,
                     maintainAspectRatio: false,
                     interaction: { mode: "index", intersect: false },
                     plugins: {
-                      legend: { position: 'top', align: 'end', labels: { color: '#9fb0d0' } },
+                      legend: { position: 'top', align: 'end', labels: { color: '#9dbbd8' } },
                       tooltip: {
                         callbacks: {
                           label: (ctx) => {
@@ -310,8 +310,8 @@ export default function StatisticsSummaryPage({ selectedMonth, selectedCurrency,
                       }
                     },
                     scales: {
-                      x: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#9fb0d0' } },
-                      y: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#9fb0d0' } },
+                      x: { grid: { color: 'rgba(255,255,255,0.07)' }, ticks: { color: '#9dbbd8' } },
+                      y: { grid: { color: 'rgba(255,255,255,0.07)' }, ticks: { color: '#9dbbd8' } },
                     },
                   }}
                 />
