@@ -16,6 +16,52 @@
 .category-manager-header h2 { margin: 0; }
 .category-manager-header .subtext { margin: 2px 0 0; }
 
+.target-note-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.target-note-toolbar > p {
+  margin: 0;
+  color: var(--fee);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.target-amount-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.target-amount-actions .secondary-button {
+  padding: 7px 10px;
+  white-space: nowrap;
+  transition: filter 140ms ease, transform 140ms ease, background 140ms ease;
+}
+
+.target-amount-actions .secondary-button:first-child {
+  border: 1px solid transparent;
+  background: linear-gradient(135deg, #2580d6, #6bbdf1);
+  color: #fff;
+  box-shadow: 0 5px 14px rgba(37, 128, 214, 0.3);
+}
+
+.target-amount-actions .secondary-button:last-child {
+  border: 1px solid rgba(139, 211, 255, 0.62);
+  background: rgba(111, 202, 245, 0.12);
+  color: #c8e8ff;
+}
+
+.target-amount-actions .secondary-button:hover {
+  filter: brightness(1.12);
+  transform: translateY(-1px);
+}
+
 .category-create {
   display: grid;
   gap: 6px;
@@ -39,6 +85,21 @@
   display: flex;
   justify-content: flex-start;
   margin: 12px 0;
+}
+
+@media (max-width: 700px) {
+  .target-note-toolbar {
+    align-items: flex-start;
+  }
+
+  .target-amount-actions {
+    width: 100%;
+  }
+
+  .target-amount-actions .secondary-button {
+    flex: 1;
+    white-space: normal;
+  }
 }
 
 .category-manager-modal-backdrop {

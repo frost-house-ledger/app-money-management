@@ -6,6 +6,7 @@ export default function MonthlyEntryPage({
   setRecurringForm,
   onSubmitRecurring,
   currentYYYYMM,
+  selectedMonth,
   editingRecurringId,
   onCancelRecurringEdit,
   dailyCategoryOptions,
@@ -36,6 +37,7 @@ export default function MonthlyEntryPage({
       <section className="lists-grid">
         <RecurringListSection
           filteredRecurring={filteredRecurring}
+          selectedMonth={selectedMonth}
           entryFilter={entryFilter}
           recurringTitle={t.recurringListTitle}
           dailyCategoryOptions={dailyCategoryOptions}

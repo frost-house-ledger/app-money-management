@@ -439,7 +439,6 @@ setPendingDeletePopup((current) => (current?.id === id ? null : current));
     <article className="card entry-card">
       <div className="entry-card-head">
         <h2>{dailyTitle}</h2>
-        <span className="entry-count">{filteredDailyRows.length}</span>
       </div>
       {inlineError && <p className="error">{inlineError}</p>}
 

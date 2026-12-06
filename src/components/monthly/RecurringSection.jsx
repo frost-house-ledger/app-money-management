@@ -9,6 +9,7 @@ import {
 import { thisMonth } from "../../lib/date.js";
 import { logError } from "../../lib/logger.js";
 import { matchesEntryFilter } from "../../lib/entryFilters.js";
+import { isRecurringActiveInMonth } from "../../lib/recurring.js";
 import { getAvatarHue, getInitials, getTypeLabel } from "../../lib/entryAvatar.js";
 
 function formatFrequency(frequency, t) {
@@ -181,6 +182,7 @@ export default function RecurringSection({
     onDeleteRecurring,
     exchangeRates,
     t,
+    selectedMonth,
     entryFilter
   }) {
     const [inlineEditId, setInlineEditId] = React.useState(null);
@@ -206,6 +208,15 @@ export default function RecurringSection({
     const safeFilteredRecurring = Array.isArray(filteredRecurring) ? filteredRecurring : [];
     const safeDailyCategoryOptions = Array.isArray(dailyCategoryOptions) ? dailyCategoryOptions : [];
     const visibleRecurring = safeFilteredRecurring.filter((row) => matchesEntryFilter(row, entryFilter));
+    const activeRecurring = visibleRecurring.filter((row) =>
+      isRecurringActiveInMonth(row, selectedMonth || currentMonth)
+    );
+    const recurringTotals = activeRecurring.reduce((totals, row) => {
+      if (row.type === "fee" || row.type === "income" || row.type === "investment") {
+        totals[row.type] += Number(row.amount || 0);
+      }
+      return totals;
+    }, { fee: 0, income: 0, investment: 0 });
 
     // Update progress bar every 50ms
     React.useEffect(() => {
@@ -312,9 +323,31 @@ setPendingDeletePopup((current) => (current?.id === id ? null : current));
         <article className="card entry-card">
           <div className="entry-card-head">
             <h2>{recurringTitle}</h2>
-            <span className="entry-count">{visibleRecurring.length}</span>
           </div>
           {inlineError && <p className="error">{inlineError}</p>}
+
+          {(recurringTotals.fee > 0 || recurringTotals.income > 0 || recurringTotals.investment > 0) && (
+            <div className="daily-totals entry-summary monthly-recurring-summary">
+              {recurringTotals.fee > 0 && (
+                <span className="entry-summary-chip daily-total-fee">
+                  <small>{t.monthlyExpenseTotal}</small>
+                  <strong>{formatCurrency(recurringTotals.fee, selectedCurrency, exchangeRates)}</strong>
+                </span>
+              )}
+              {recurringTotals.income > 0 && (
+                <span className="entry-summary-chip daily-total-income">
+                  <small>{t.monthlyIncomeTotal}</small>
+                  <strong>{formatCurrency(recurringTotals.income, selectedCurrency, exchangeRates)}</strong>
+                </span>
+              )}
+              {recurringTotals.investment > 0 && (
+                <span className="entry-summary-chip daily-total-investment">
+                  <small>{t.monthlyInvestmentTotal}</small>
+                  <strong>{formatCurrency(recurringTotals.investment, selectedCurrency, exchangeRates)}</strong>
+                </span>
+              )}
+            </div>
+          )}
 
           {visibleRecurring.length === 0 ? (
             <p className="entry-empty">{t.noEntries || "No entries yet"}</p>

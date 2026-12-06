@@ -1223,6 +1223,7 @@ export default function App() {
           setRecurringForm={setRecurringForm}
           onSubmitRecurring={onSubmitRecurring}
           currentYYYYMM={currentYYYYMM}
+          selectedMonth={selectedMonth}
           editingRecurringId={editingRecurringId}
           onCancelRecurringEdit={onCancelRecurringEdit}
           dailyCategoryOptions={dailyCategoryOptions}

@@ -70,8 +70,9 @@ describe('DailyListSection', () => {
   });
 
   it('shows an empty state when the month has no entries', () => {
-    render(<DailyListSection {...listProps} dailyRows={[]} />);
+    const { container } = render(<DailyListSection {...listProps} dailyRows={[]} />);
 
     expect(screen.getByText('No entries yet')).toBeInTheDocument();
+    expect(container.querySelector('.entry-count')).toBeNull();
   });
 });
