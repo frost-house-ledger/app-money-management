@@ -201,9 +201,9 @@ Output (debug APK): `android/app/build/outputs/apk/debug/houseledger-debug.apk`
 
 ## **Documentation**
 
-- [Backup and restore](docs/DATA_BACKUP.md) — backup methods, restore steps, storage locations, CSV scope, and LAN sync precautions.
-- [Architecture](docs/ARCHITECTURE.md) — React, tauri, SQLite, Capacitor, API adapters, and LAN sync responsibilities.
-- [Release Guide](docs/RELEASE.md) — release commands, dry runs, branch requirements, and the Windows x64 installer.
+- [Backup and restore](docs/en/DATA_BACKUP.md) — backup methods, restore steps, storage locations, CSV scope, and LAN sync precautions.
+- [Architecture](docs/en/ARCHITECTURE.md) — React, tauri, SQLite, Capacitor, API adapters, and LAN sync responsibilities.
+- [Release Guide](docs/en/RELEASE.md) — release commands, dry runs, branch requirements, and Windows installers.
 - [Security Policy](SECURITY.md) — vulnerability reporting and security guidance.
 
 

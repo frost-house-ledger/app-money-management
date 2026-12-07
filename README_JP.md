@@ -143,9 +143,9 @@ npm run release -- -v 0.2.0
 
 ## ドキュメント
 
-- [バックアップと復元](docs/DATA_BACKUP.md) — バックアップ方法、復元手順、保存場所、CSV の範囲、LAN 同期時の注意点
-- [アーキテクチャ](docs/ARCHITECTURE.md) — React、tauri、SQLite、Capacitor、API アダプター、LAN 同期の役割
-- [リリースガイド](docs/RELEASE.md) — リリースコマンド、ドライラン、ブランチ要件、Windows x64 インストーラー
+- [バックアップと復元](docs/jp/DATA_BACKUP.md) — バックアップ方法、復元手順、保存場所、CSV の範囲、LAN 同期時の注意点
+- [アーキテクチャ](docs/jp/ARCHITECTURE.md) — React、tauri、SQLite、Capacitor、API アダプター、LAN 同期の役割
+- [リリースガイド](docs/jp/RELEASE.md) — リリースコマンド、ドライラン、ブランチ要件、Windows インストーラー
 - [セキュリティポリシー](SECURITY.md) — 脆弱性の報告方法とセキュリティ上の注意
 
 ## データ保存
