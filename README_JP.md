@@ -27,25 +27,25 @@ HouseLedger は tauri と React で作られた、軽量でプライバシー重
 
 日々の費用・収入・投資を、日付・カテゴリ・金額つきのカードで確認できます。
 
-<img src="docs/screenshots/jp/daily-demo.png" alt="日次入力画面" width="900" />
+<img src="docs/jp/screenshots/daily-demo.png" alt="日次入力画面" width="900" />
 
 ### 月次固定項目
 
 固定費・固定収入・定期投資を月単位で管理し、選択月の合計を確認できます。
 
-<img src="docs/screenshots/jp/monthly-demo.png" alt="月次固定項目画面" width="900" />
+<img src="docs/jp/screenshots/monthly-demo.png" alt="月次固定項目画面" width="900" />
 
 ### 統計
 
 年間の収入・費用推移と、月単位で確認できる収支・残高カレンダーを表示します。
 
-<img src="docs/screenshots/jp/statistics-demo.png" alt="統計画面" width="900" />
+<img src="docs/jp/screenshots/statistics-demo.png" alt="統計画面" width="900" />
 
 ### 分析
 
 カテゴリ別の支出比率、目標額との差、年間のカテゴリ推移を確認できます。
 
-<img src="docs/screenshots/jp/analysis-demo.png" alt="分析画面" width="900" />
+<img src="docs/jp/screenshots/analysis-demo.png" alt="分析画面" width="900" />
 
 <details>
 <summary>履歴と設定</summary>
@@ -54,13 +54,13 @@ HouseLedger は tauri と React で作られた、軽量でプライバシー重
 
 追加・更新・削除の差分を時系列で確認できます。
 
-<img src="docs/screenshots/jp/history-demo.png" alt="入力履歴画面" width="900" />
+<img src="docs/jp/screenshots/history-demo.png" alt="入力履歴画面" width="900" />
 
 #### 設定
 
 表示言語、通貨、CSV入出力、LAN同期をまとめて管理できます。
 
-<img src="docs/screenshots/jp/settings-demo.png" alt="設定画面" width="900" />
+<img src="docs/jp/screenshots/settings-demo.png" alt="設定画面" width="900" />
 
 </details>
 
