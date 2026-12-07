@@ -8,6 +8,17 @@ label {
 
 input,
 select,
+textarea {
+  border-radius: 10px;
+  border: 1px solid var(--field-line);
+  background: var(--field-bg);
+  color: var(--field-ink);
+  padding: 8px 10px;
+  font: inherit;
+  color-scheme: dark;
+  transition: border-color 160ms ease, box-shadow 160ms ease, background 160ms ease;
+}
+
 button {
   border-radius: 10px;
   border: 1px solid var(--line);
@@ -17,12 +28,36 @@ button {
   font: inherit;
 }
 
-select {
-  background: #1a2638;
-  color: var(--ink);
+input::placeholder,
+textarea::placeholder {
+  color: var(--field-soft);
+  opacity: 1;
 }
 
-select option {
-  background: #1a2638;
-  color: var(--ink);
+input:focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: var(--accent-2);
+  background: var(--field-bg-focus);
+  box-shadow: 0 0 0 3px rgba(91, 188, 242, 0.25);
+}
+
+input:disabled,
+select:disabled,
+textarea:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+  color-scheme: light;
+  accent-color: var(--accent);
+}
+
+select option,
+select optgroup {
+  background: var(--field-bg);
+  color: var(--field-ink);
 }

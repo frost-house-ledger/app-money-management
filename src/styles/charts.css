@@ -1,18 +1,12 @@
-.chart-month-controls {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
 .chart-card {
-  background: linear-gradient(180deg, rgba(34, 44, 60, 0.7), rgba(20, 28, 42, 0.7));
+  background: linear-gradient(180deg, rgba(24, 52, 82, 0.7), rgba(14, 33, 56, 0.7));
   border-radius: 12px;
 }
 
 .annual-header-card {
   margin-top: 8px;
   border-radius: 12px 12px 16px 16px;
-  box-shadow: 0 18px 36px rgba(6, 36, 60, 0.1);
+  box-shadow: 0 14px 30px rgba(2, 8, 20, 0.3);
 }
 
 .annual-list-head span {
@@ -79,109 +73,47 @@
 .snapshot-item span { color: var(--ink-soft); font-size: 0.85rem; }
 .snapshot-item strong { font-family: Outfit, sans-serif; font-size: 1.15rem; }
 
-.chart-month-toolbar {
+.balance-baseline-card {
   display: grid;
-  align-items: center;
   gap: 12px;
-  padding: 12px;
-  background: var(--input-bg);
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  margin-bottom: 12px;
+  padding: 16px 18px;
+  background: linear-gradient(180deg, rgba(24, 52, 82, 0.72), rgba(14, 33, 56, 0.78));
 }
 
-.chart-month-toolbar label {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+.balance-baseline-header h2 {
   margin: 0;
-  flex: 1;
+  font-size: 1rem;
 }
 
-.toolbar-field-copy {
+.balance-baseline-header p {
+  margin: 4px 0 0;
+  color: var(--ink-soft);
+  font-size: 0.78rem;
+}
+
+.balance-baseline-controls {
   display: grid;
-  gap: 2px;
-  min-width: max-content;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: end;
 }
 
-.toolbar-field-label {
-  font-size: 0.82rem;
-  color: var(--ink-soft);
-  white-space: nowrap;
+.balance-baseline-controls label {
+  min-width: 0;
+  margin: 0;
+  gap: 5px;
+  font-size: 0.8rem;
 }
 
-.toolbar-field-copy small {
-  color: var(--ink-soft);
-  font-size: 0.72rem;
-  line-height: 1.25;
-  white-space: nowrap;
-}
-
-.toolbar-field-help {
+.balance-baseline-controls input {
   width: 100%;
-  border-collapse: collapse;
-  color: var(--ink-soft);
-  padding: 0 2px;
-  font-size: 0.95rem;
-  line-height: 1.3;
+  min-width: 0;
 }
 
-.toolbar-field-help th,
-.toolbar-field-help td {
-  padding: 4px 10px;
-  border-top: 1px solid var(--line);
-  text-align: left;
-  vertical-align: top;
-}
-
-.toolbar-field-help tbody th {
-  width: 18%;
-  color: var(--ink);
-  font-weight: 600;
+.balance-baseline-controls button {
   white-space: nowrap;
 }
 
-.toolbar-field-help tbody td:nth-child(2) {
-  width: 38%;
-}
-
-.toolbar-field-help input {
-  width: 255px;
-  max-width: 100%;
-  font-size: 0.95rem;
-}
-
-.toolbar-control-stack {
-  display: grid;
-  justify-items: start;
-  gap: 8px;
-}
-
-.toolbar-control-stack .secondary-button {
-  white-space: nowrap;
-}
-
-.chart-month-toolbar input[type="month"] { min-width: 120px; }
-
-.balance-toolbar-controls {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: nowrap;
-  flex-shrink: 0;
-}
-
-.balance-toolbar-controls label {
-  flex: 0 1 auto;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  white-space: nowrap;
-}
-
-.balance-toolbar-controls input { min-width: 120px; }
-.balance-toolbar-controls input[type="number"] { width: 130px; }
-.balance-toolbar-controls button { white-space: nowrap; }
 .saved-balance-value { color: var(--ink-soft); font-size: 0.9rem; white-space: nowrap; }
 
 .statistics-collapse-button {
@@ -199,72 +131,279 @@
   font-weight: 600;
 }
 
-.daily-balance-filter {
-  display: flex;
-  align-items: end;
-  gap: 14px;
-  flex-wrap: wrap;
-  padding: 10px 12px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: linear-gradient(180deg, rgba(45, 58, 76, 0.88), rgba(31, 42, 58, 0.88));
-}
-
-.daily-balance-filter-heading {
+.monthly-cashflow-calendar {
   display: grid;
-  gap: 3px;
+  gap: 12px;
+}
+
+.monthly-cashflow-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.monthly-cashflow-header h2 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.monthly-cashflow-header p {
+  margin: 4px 0 0;
+  color: var(--ink-soft);
+  font-size: 0.8rem;
+}
+
+.monthly-cashflow-header .monthly-calendar-baseline-note {
+  margin-top: 6px;
+  color: #b7ddff;
+  font-size: 0.72rem;
+}
+
+.monthly-cashflow-header-tools {
+  display: grid;
+  justify-items: end;
+  gap: 8px;
+}
+
+.monthly-calendar-month-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.monthly-calendar-month-nav strong {
   min-width: 150px;
-  margin-right: 4px;
-}
-
-.daily-balance-filter-heading strong {
   color: var(--ink);
-  font-weight: 600;
+  text-align: center;
 }
 
-.daily-balance-filter-heading span {
+.monthly-calendar-month-nav button {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  font-size: 1.25rem;
+}
+
+.monthly-calendar-legend {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
   color: var(--ink-soft);
-  font-size: 0.78rem;
+  font-size: 0.76rem;
 }
 
-.daily-balance-filter label {
-  margin: 0;
-  min-width: 170px;
+.monthly-calendar-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.calendar-legend-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.calendar-legend-dot--income { background: #4ee0b0; }
+.calendar-legend-dot--outflow { background: #ff8a9a; }
+.calendar-legend-dot--balance { background: #7cc4ff; }
+
+.monthly-calendar-weekdays,
+.monthly-calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.monthly-calendar-weekdays span {
+  padding: 4px 0;
+  color: var(--ink-soft);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.monthly-calendar-day,
+.monthly-calendar-empty {
+  min-width: 0;
+  min-height: 82px;
+  border-radius: 12px;
+}
+
+.monthly-calendar-day {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
   gap: 4px;
-  font-size: 0.78rem;
-  color: var(--ink-soft);
+  padding: 8px;
+  border: 1px solid var(--line) !important;
+  background: rgba(255, 255, 255, 0.04) !important;
+  color: var(--ink) !important;
+  text-align: left;
+  box-shadow: none;
+  font: inherit;
+  transition: background 140ms ease, border-color 140ms ease;
 }
 
-.daily-balance-filter input {
+.monthly-calendar-day:hover {
+  border-color: rgba(111, 202, 245, 0.55) !important;
+  background: rgba(111, 202, 245, 0.12) !important;
+}
+
+.monthly-calendar-day.is-selected {
+  border-color: var(--accent-2) !important;
+  background: rgba(58, 165, 240, 0.2) !important;
+  box-shadow: inset 0 0 0 1px rgba(111, 202, 245, 0.25);
+}
+
+.monthly-calendar-day-number {
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.monthly-calendar-day-flows {
+  display: grid;
   width: 100%;
+  gap: 2px;
+  margin-top: auto;
 }
 
-.daily-balance-filter .subtext {
-  align-self: center;
-  margin: 0;
-}
-
-.daily-balance-filter-clear {
-  padding: 8px 12px;
+.monthly-calendar-flow {
+  overflow: hidden;
+  font-size: clamp(0.58rem, 1vw, 0.72rem);
+  font-weight: 700;
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
+.monthly-calendar-flow--income { color: #8df0cd; }
+.monthly-calendar-flow--outflow { color: #ffb3bf; }
+.monthly-calendar-flow--balance { color: #a8d8ff; }
+
+.monthly-calendar-recurring {
+  position: absolute;
+  top: 5px;
+  right: 7px;
+  color: #b7ddff;
+  font-size: 0.68rem;
+}
+
+.monthly-calendar-day-details {
+  display: grid;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.045);
+}
+
+.monthly-calendar-day-details-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.monthly-calendar-day-details h3 {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.monthly-calendar-day-details-head span {
+  color: var(--ink-soft);
+  font-size: 0.74rem;
+}
+
+.monthly-calendar-day-breakdown {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.monthly-calendar-day-breakdown > div {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.monthly-calendar-day-breakdown span {
+  color: var(--ink-soft);
+  font-size: 0.72rem;
+}
+
+.monthly-calendar-day-breakdown strong {
+  overflow: hidden;
+  font-size: 0.88rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.monthly-calendar-error {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
 @media (max-width: 760px) {
-  .chart-month-toolbar,
-  .balance-toolbar-controls { align-items: stretch; }
-  .chart-month-toolbar,
-  .balance-toolbar-controls { flex-direction: column; }
-  .toolbar-field-copy,
-  .toolbar-field-copy small { min-width: 0; white-space: normal; }
-  .toolbar-field-help { font-size: 0.78rem; }
-  .toolbar-field-help th,
-  .toolbar-field-help td { padding: 4px 6px; }
-  .daily-balance-filter { align-items: stretch; flex-direction: column; }
-  .daily-balance-filter-heading,
-  .daily-balance-filter label { min-width: 0; }
-  .balance-toolbar-controls label,
-  .balance-toolbar-controls input,
-  .balance-toolbar-controls button { width: 100%; }
+  .monthly-cashflow-header {
+    display: grid;
+  }
+
+  .monthly-cashflow-header-tools {
+    justify-items: start;
+  }
+
+  .monthly-calendar-weekdays,
+  .monthly-calendar-grid { gap: 4px; }
+
+  .monthly-calendar-day,
+  .monthly-calendar-empty {
+    min-height: 68px;
+  }
+
+  .monthly-calendar-day { padding: 5px 4px; }
+  .monthly-calendar-day-number { font-size: 0.75rem; }
+  .monthly-calendar-flow { font-size: 0.58rem; }
+  .monthly-calendar-recurring { top: 3px; right: 4px; font-size: 0.58rem; }
+}
+
+@media (max-width: 600px) {
+  .balance-baseline-controls {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .balance-baseline-controls button {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+}
+
+@media (max-width: 380px) {
+  .monthly-calendar-weekdays,
+  .monthly-calendar-grid { gap: 2px; }
+
+  .monthly-calendar-day,
+  .monthly-calendar-empty { min-height: 58px; }
+
+  .monthly-calendar-day { padding: 4px 2px; }
+  .monthly-calendar-flow { font-size: 0.52rem; }
+
+  .monthly-calendar-day-breakdown { grid-template-columns: minmax(0, 1fr); }
+
+  .balance-baseline-controls {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .balance-baseline-controls button {
+    width: 100%;
+  }
 }
 
 .annual-header-card .annual-controls {
@@ -308,9 +447,9 @@
 .annual-header-card .month-input {
   padding: 8px 10px;
   border-radius: 8px;
-  border: 1px solid var(--line);
-  background: var(--input-bg);
-  color: var(--ink);
+  border: 1px solid var(--field-line);
+  background: var(--field-bg);
+  color: var(--field-ink);
   width: 160px;
 }
 

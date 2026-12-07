@@ -1,0 +1,381 @@
+/* === Home spend hero (gradient summary card) === */
+.card.spend-hero {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  padding: 20px 22px;
+  border: 0;
+  border-radius: 22px;
+  background:
+    radial-gradient(120% 120% at 100% 0%, rgba(255, 255, 255, 0.28) 0%, transparent 50%),
+    radial-gradient(140% 120% at 0% 100%, rgba(186, 230, 253, 0.35) 0%, transparent 55%),
+    linear-gradient(135deg, #2580d6 0%, #3f9fe8 55%, #6bbdf1 100%);
+  box-shadow: 0 18px 40px rgba(43, 143, 224, 0.28);
+  text-shadow: 0 1px 2px rgba(15, 60, 110, 0.25);
+}
+
+.spend-hero-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px;
+  margin-top: 8px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(6px);
+}
+
+.spend-hero-stats--balanced {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 2px;
+}
+
+.spend-hero-month-picker {
+  width: fit-content;
+  min-width: 190px;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color-scheme: dark;
+}
+
+.spend-hero-month-picker:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.spend-hero-month-picker:focus {
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  background: rgba(255, 255, 255, 0.14);
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.16);
+}
+
+.spend-hero .snapshot-item span {
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 0.75rem;
+}
+
+.spend-hero .snapshot-item strong {
+  color: #fff;
+  font-family: Outfit, sans-serif;
+  font-size: clamp(1.05rem, 3vw, 1.45rem);
+}
+
+/* === Pill tabs === */
+.page-tabs-nav {
+  gap: 6px;
+  padding: 6px;
+  border-radius: 18px;
+  background: linear-gradient(180deg, rgba(24, 52, 82, 0.72), rgba(14, 33, 56, 0.78));
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.page-tabs-nav::-webkit-scrollbar { display: none; }
+
+.page-tabs-nav .tab-button {
+  border: 0;
+  padding: 9px 12px;
+  color: var(--ink-soft) !important;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background 160ms ease, color 160ms ease;
+}
+
+.page-tabs-nav .tab-button:hover { background: rgba(125, 196, 250, 0.1); }
+
+.page-tabs-nav .tab-button.active {
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  color: #fff !important;
+  box-shadow: 0 6px 14px rgba(43, 143, 224, 0.28);
+}
+
+/* === Entry card list (daily / monthly) === */
+.card.entry-card {
+  display: grid;
+  gap: 12px;
+}
+
+.entry-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.entry-card-head h2 { margin: 0; }
+
+.entry-count {
+  min-width: 28px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: #a8dcff;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.entry-summary.daily-totals {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px;
+  justify-content: stretch;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+
+.entry-summary-chip {
+  display: grid;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--item-bg);
+}
+
+.entry-summary-chip small {
+  color: var(--ink-soft);
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+}
+
+.entry-summary-chip strong {
+  font-family: Outfit, sans-serif;
+  font-size: 1.05rem;
+  color: var(--ink);
+}
+
+.entry-summary-chip.daily-total-fee strong { color: var(--fee); }
+.entry-summary-chip.daily-total-income strong { color: var(--income); }
+.entry-summary-chip.daily-total-investment strong { color: var(--balance); }
+
+.entry-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.entry-item {
+  --avatar-hue: 262;
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: linear-gradient(180deg, rgba(30, 62, 96, 0.6), rgba(20, 44, 72, 0.6));
+  box-shadow: 0 4px 14px rgba(2, 8, 20, 0.2);
+  transition: border-color 160ms ease, transform 160ms ease;
+}
+
+.entry-item:hover {
+  border-color: rgba(125, 196, 250, 0.5);
+  transform: translateY(-1px);
+}
+
+.entry-item > * { position: relative; }
+
+.entry-avatar,
+.entry-date-tile {
+  display: inline-grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  background: hsla(var(--avatar-hue), 80%, 62%, 0.18);
+  color: hsl(var(--avatar-hue), 90%, 82%);
+  box-shadow: inset 0 0 0 1px hsla(var(--avatar-hue), 80%, 70%, 0.3);
+}
+
+.entry-avatar {
+  font-family: Outfit, sans-serif;
+  font-weight: 800;
+  font-size: 0.95rem;
+  background: linear-gradient(145deg, hsl(var(--avatar-hue), 72%, 62%), hsl(calc(var(--avatar-hue) + 25), 70%, 50%));
+  color: #fff;
+  box-shadow: 0 6px 14px hsla(var(--avatar-hue), 70%, 50%, 0.25);
+}
+
+.entry-date-tile {
+  align-content: center;
+  gap: 0;
+  line-height: 1.05;
+  background: rgba(124, 196, 255, 0.16);
+  color: #a8d8ff;
+  box-shadow: inset 0 0 0 1px rgba(124, 196, 255, 0.3);
+}
+
+.entry-date-tile strong {
+  font-family: Outfit, sans-serif;
+  font-size: 1.2rem;
+  font-weight: 800;
+}
+
+.entry-date-tile small {
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  opacity: 0.85;
+}
+
+.entry-main {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.entry-title-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.entry-title {
+  font-weight: 700;
+  font-size: 0.98rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.entry-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  color: var(--ink-soft);
+  font-size: 0.78rem;
+}
+
+.entry-note {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  opacity: 0.85;
+}
+
+.entry-side {
+  display: grid;
+  justify-items: end;
+  gap: 4px;
+  text-align: right;
+}
+
+.entry-amount {
+  font-family: Outfit, sans-serif;
+  font-size: 1.05rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.entry-item--fee .entry-amount { color: var(--ink); }
+.entry-item--income .entry-amount { color: var(--income); }
+.entry-item--investment .entry-amount { color: var(--balance); }
+
+.entry-side-badges {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.entry-frequency {
+  color: var(--ink-soft);
+  font-size: 0.72rem;
+}
+
+.entry-badge {
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.entry-badge--fee { background: rgba(255, 138, 154, 0.16); color: #ffb3bf; }
+.entry-badge--income { background: rgba(78, 224, 176, 0.16); color: #8df0cd; }
+.entry-badge--investment { background: rgba(124, 196, 255, 0.16); color: #a8d8ff; }
+.entry-badge--expired { background: rgba(148, 163, 184, 0.16); color: #cbd5e1; }
+
+.entry-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.entry-actions .inline-action.icon-action {
+  width: 34px;
+  min-width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  font-size: 0.9rem;
+}
+
+.entry-progress-text {
+  color: var(--ink-soft);
+  font-size: 0.72rem;
+}
+
+.entry-delete-progress {
+  position: absolute !important;
+  inset: 0 auto 0 0;
+  background: rgba(239, 68, 68, 0.18);
+  transition: width 50ms linear;
+  pointer-events: none;
+}
+
+.entry-item--pending-delete { border-color: rgba(239, 68, 68, 0.45); }
+.entry-item--pending-delete .entry-main,
+.entry-item--pending-delete .entry-side { opacity: 0.6; }
+
+.entry-item--expired { opacity: 0.6; }
+
+.entry-empty {
+  margin: 0;
+  padding: 18px;
+  border: 1px dashed var(--line);
+  border-radius: 14px;
+  color: var(--ink-soft);
+  text-align: center;
+}
+
+/* === Buttons: violet accent to match the theme === */
+.primary-button,
+form.card button[type="submit"] {
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  box-shadow: 0 8px 20px rgba(43, 143, 224, 0.28);
+}
+
+@media (max-width: 640px) {
+  .entry-item {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 10px;
+    padding: 12px;
+  }
+
+  .entry-actions {
+    grid-column: 1 / -1;
+    justify-content: flex-end;
+  }
+
+  .entry-avatar,
+  .entry-date-tile {
+    width: 42px;
+    height: 42px;
+  }
+}

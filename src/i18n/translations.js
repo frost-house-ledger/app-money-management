@@ -23,9 +23,8 @@ export const TRANSLATIONS = {
   allDataDeletedToast: { jp: "全データを削除しました。", en: "All data has been deleted." },
   allDataDeleteFailed: { jp: "全データの削除に失敗しました。", en: "Failed to delete all data." },
   todayLabel: { jp: "今日", en: "Today", de: "Heute", es: "Hoy", pt: "Hoje", it: "Oggi", fr: "Aujourd'hui", ru: "Сегодня", tw: "今天", ko: "오늘", ar: "اليوم" },
-  thisMonthExpenseLabel: { jp: "{month}の費用", en: "{month} expense", de: "Ausgaben: {month}", es: "Gastos de {month}", pt: "Despesas de {month}", it: "Spese di {month}", fr: "Dépenses de {month}", ru: "Расходы за {month}", tw: "{month}支出", ko: "{month} 지출", ar: "مصاريف {month}" },
-  thisMonthIncomeLabel: { jp: "{month}の収入", en: "{month} income", de: "Einnahmen: {month}", es: "Ingresos de {month}", pt: "Rendimento de {month}", it: "Entrate di {month}", fr: "Revenus de {month}", ru: "Доход за {month}", tw: "{month}收入", ko: "{month} 수입", ar: "دخل {month}" },
-  thisMonthInvestmentLabel: { jp: "{month}の投資", en: "{month} investment", de: "Investitionen: {month}", es: "Inversión de {month}", pt: "Investimento de {month}", it: "Investimenti di {month}", fr: "Investissements de {month}", ru: "Инвестиции за {month}", tw: "{month}投資", ko: "{month} 투자", ar: "استثمار {month}" },
+  spendingAndInvestmentLabel: { jp: "支出・投資", en: "Spending + investment", de: "Ausgaben + Investitionen", es: "Gastos + inversiones", pt: "Despesas + investimentos", it: "Spese + investimenti", fr: "Dépenses + investissements", ru: "Расходы + инвестиции", tw: "支出＋投資", ko: "지출 + 투자", ar: "المصروفات والاستثمارات" },
+  incomeSummaryLabel: { jp: "収入", en: "Income", de: "Einnahmen", es: "Ingresos", pt: "Rendimentos", it: "Entrate", fr: "Revenus", ru: "Доходы", tw: "收入", ko: "수입", ar: "الدخل" },
 
   // -------------------------
   // Page Tabs
@@ -43,18 +42,16 @@ export const TRANSLATIONS = {
   monthLabel: { jp: "表示月", en: "Month", de: "Monat", es: "Mes", pt: "Mês", it: "Mese", fr: "Mois", ru: "Месяц", tw: "月份", ko: "월", ar: "الشهر" },
   chartMonthLabel: { jp: "グラフの表示月", en: "Chart month", de: "Diagramm-Monat", es: "Mes del gráfico", pt: "Mês do gráfico", it: "Mese del grafico", fr: "Mois du graphique", ru: "Месяц графика", tw: "圖表月份", ko: "차트 월", ar: "شهر الرسم البياني" },
   chartMonthHelp: { jp: "グラフと一覧に表示する月", en: "Month shown in charts and lists" },
-  balanceDateHelp: { jp: "この日時点の残高として保存", en: "Date of the balance snapshot" },
-  balanceAmountHelp: { jp: "選択した日時点の残高", en: "Balance at the selected date" },
-  balanceSaveHelp: { jp: "入力した日付と金額を保存", en: "Save the date and amount above" },
-  inputDescriptionTitle: { jp: "入力項目の説明", en: "Input descriptions" },
-  inputDescriptionItem: { jp: "項目", en: "Item" },
-  inputDescriptionControl: { jp: "操作", en: "Control" },
-  inputDescriptionText: { jp: "説明", en: "Description" },
-  dailyBalanceTrendTitle: { jp: "日ごとの残額推移", en: "Daily balance trend" },
-  dailyBalanceFilterTitle: { jp: "期間", en: "Time range" },
-  dailyBalanceFilterHelp: { jp: "空欄なら年間全体を表示", en: "Leave blank to show the full year." },
-  dailyBalanceFilterReset: { jp: "クリア", en: "Clear" },
-  dateRangeInvalid: { jp: "開始日は終了日以前にしてください", en: "Start date must be before end date." },
+  balanceBaselineTitle: { jp: "残高の基準点", en: "Balance baseline", de: "Referenzsaldo", es: "Saldo de referencia", pt: "Saldo de referência", it: "Saldo di riferimento", fr: "Solde de référence", ru: "Базовый остаток", tw: "餘額基準", ko: "기준 잔액", ar: "الرصيد المرجعي" },
+  balanceBaselineHelp: { jp: "選択日の残高を基準に、日々の残高推移を計算します。", en: "The balance trend is calculated from the balance on the selected date.", de: "Der Saldoverlauf wird anhand des Bestands am ausgewählten Datum berechnet.", es: "La evolución del saldo se calcula desde el saldo de la fecha seleccionada.", pt: "A evolução do saldo é calculada a partir do saldo na data selecionada.", it: "L'andamento del saldo viene calcolato dal saldo alla data selezionata.", fr: "L'évolution du solde est calculée à partir du solde à la date sélectionnée.", ru: "Динамика остатка рассчитывается от значения на выбранную дату.", tw: "依所選日期的餘額計算每日餘額變化。", ko: "선택한 날짜의 잔액을 기준으로 잔액 추이를 계산합니다.", ar: "يُحسب تغير الرصيد استنادًا إلى الرصيد في التاريخ المحدد." },
+  saveBalanceLabel: { jp: "基準残高を保存", en: "Save baseline", de: "Referenzsaldo speichern", es: "Guardar saldo base", pt: "Salvar saldo base", it: "Salva saldo di riferimento", fr: "Enregistrer le solde de référence", ru: "Сохранить базовый остаток", tw: "儲存基準餘額", ko: "기준 잔액 저장", ar: "حفظ الرصيد المرجعي" },
+  monthlyCashFlowCalendarTitle: { jp: "月間収支カレンダー", en: "Monthly cash flow", de: "Monatlicher Zahlungsfluss", es: "Flujo de efectivo mensual", pt: "Fluxo de caixa mensal", it: "Flusso di cassa mensile", fr: "Flux de trésorerie mensuel", ru: "Денежный поток за месяц", tw: "每月收支日曆", ko: "월간 현금 흐름", ar: "التدفق النقدي الشهري" },
+  monthlyCashFlowCalendarHelp: { jp: "日付を選ぶと、その日の支出・投資・収入を確認できます。", en: "Select a date to view its spending, investments, and income.", de: "Wählen Sie ein Datum, um Ausgaben, Investitionen und Einnahmen anzuzeigen.", es: "Selecciona una fecha para ver sus gastos, inversiones e ingresos.", pt: "Selecione uma data para ver despesas, investimentos e rendimentos.", it: "Seleziona una data per vedere spese, investimenti ed entrate.", fr: "Sélectionnez une date pour consulter les dépenses, investissements et revenus.", ru: "Выберите дату, чтобы увидеть расходы, инвестиции и доходы.", tw: "選擇日期以查看當日支出、投資與收入。", ko: "날짜를 선택하면 해당 날짜의 지출, 투자 및 수입을 볼 수 있습니다.", ar: "حدد تاريخًا لعرض مصروفاته واستثماراته ودخله." },
+  calendarLegendTitle: { jp: "カレンダーの凡例", en: "Calendar legend", de: "Kalenderlegende", es: "Leyenda del calendario", pt: "Legenda do calendário", it: "Legenda del calendario", fr: "Légende du calendrier", ru: "Обозначения календаря", tw: "日曆圖例", ko: "달력 범례", ar: "مفتاح التقويم" },
+  calendarIncludesRecurring: { jp: "月次固定項目を含む", en: "Includes monthly recurring items", de: "Enthält monatlich wiederkehrende Posten", es: "Incluye elementos recurrentes mensuales", pt: "Inclui itens recorrentes mensais", it: "Include voci ricorrenti mensili", fr: "Inclut les éléments récurrents mensuels", ru: "Включает ежемесячные повторяющиеся операции", tw: "包含每月固定項目", ko: "월간 반복 항목 포함", ar: "يتضمن العناصر الشهرية المتكررة" },
+  calendarBalanceNeedsBaseline: { jp: "残高を表示するには、表示年の基準残高を設定してください。", en: "Set a balance baseline in this year to show daily balances.", de: "Legen Sie einen Referenzsaldo in diesem Jahr fest, um Tagesstände anzuzeigen.", es: "Establece un saldo de referencia de este año para ver los saldos diarios.", pt: "Defina um saldo de referência deste ano para ver os saldos diários.", it: "Imposta un saldo di riferimento per quest'anno per visualizzare i saldi giornalieri.", fr: "Définissez un solde de référence pour cette année afin d'afficher les soldes quotidiens.", ru: "Укажите базовый остаток за этот год, чтобы видеть остатки по дням.", tw: "設定本年度的基準餘額即可查看每日餘額。", ko: "일별 잔액을 보려면 해당 연도의 기준 잔액을 설정하세요.", ar: "عيّن رصيدًا مرجعيًا لهذا العام لعرض الأرصدة اليومية." },
+  calendarPreviousMonth: { jp: "前の月", en: "Previous month", de: "Vorheriger Monat", es: "Mes anterior", pt: "Mês anterior", it: "Mese precedente", fr: "Mois précédent", ru: "Предыдущий месяц", tw: "上個月", ko: "이전 달", ar: "الشهر السابق" },
+  calendarNextMonth: { jp: "次の月", en: "Next month", de: "Nächster Monat", es: "Mes siguiente", pt: "Próximo mês", it: "Mese successivo", fr: "Mois suivant", ru: "Следующий месяц", tw: "下個月", ko: "다음 달", ar: "الشهر التالي" },
   applySelectedMonthToAllTabsButton: {
     jp: "この表示月を全タブへ反映",
     en: "Apply this month to all tabs",
@@ -98,8 +95,6 @@ export const TRANSLATIONS = {
 
   chartRangeInvalid: { jp: "グラフ開始月がグラフ終了月より後になっています", en: "Chart start month is after end month", de: "Diagramm-Startmonat ist nach dem Endmonat", es: "El mes de inicio es posterior al mes de fin", pt: "O mês inicial é posterior ao mês final", it: "Il mese di inizio è successivo al mese di fine", fr: "Le mois de début est après le mois de fin", ru: "Месяц начала позже месяца окончания", tw: "圖表起始月晚於結束月", ko: "차트 시작월이 종료월보다 큽니다", ar: "شهر بدء الرسم البياني بعد شهر الانتهاء" },
 
-  dateRangeFromLabel: { jp: "日付範囲 (開始)", en: "Date range from", de: "Datumsbereich von", es: "Rango de fecha (inicio)", pt: "Intervalo de datas (início)", it: "Intervallo di date (inizio)", fr: "Plage de dates (début)", ru: "Диапазон дат (с)", tw: "日期範圍 (開始)", ko: "날짜 범위 (시작)", ar: "نطاق التاريخ (من)" },
-  dateRangeToLabel: { jp: "日付範囲 (終了)", en: "Date range to", de: "Datumsbereich bis", es: "Rango de fecha (fin)", pt: "Intervalo de datas (fim)", it: "Intervallo di date (fine)", fr: "Plage de dates (fin)", ru: "Диапазон дат (по)", tw: "日期範圍 (結束)", ko: "날짜 범위 (종료)", ar: "نطاق التاريخ (إلى)" },
 
   salaryOnlyLabel: { jp: "給料のみ表示", en: "Salary only", de: "Nur Gehalt", es: "Solo salario", pt: "Apenas salário", it: "Solo stipendio", fr: "Salaire seulement", ru: "Только зарплата", tw: "僅顯示薪資", ko: "급여만", ar: "الراتب فقط" },
 
@@ -134,6 +129,7 @@ export const TRANSLATIONS = {
   frequencyLabel: { jp: "周期", en: "Frequency", de: "Frequenz", es: "Frecuencia", pt: "Frequência", it: "Frequenza", fr: "Fréquence", ru: "Частота", tw: "週期", ko: "주기", ar: "التردد" },
   frequencyMonthly: { jp: "月次", en: "Monthly", de: "Monatlich", es: "Mensual", pt: "Mensal", it: "Mensile", fr: "Mensuel", ru: "Ежемесячно", tw: "月次", ko: "월별", ar: "شهري" },
   frequencyAnnual: { jp: "年次", en: "Annual", de: "Jaehrlich", es: "Anual", pt: "Anual", it: "Annuale", fr: "Annuel", ru: "Ежегодно", tw: "年次", ko: "연간", ar: "سنوي" },
+  noEntries: { jp: "項目はまだありません", en: "No entries yet", de: "Noch keine Einträge", es: "Aún no hay registros", pt: "Ainda não há registros", it: "Nessuna voce ancora", fr: "Aucune entrée pour le moment", ru: "Записей пока нет", tw: "尚無項目", ko: "아직 항목이 없습니다", ar: "لا توجد إدخالات بعد" },
   actionsLabel: { jp: "操作", en: "Actions", de: "Aktionen", es: "Acciones", pt: "Ações", it: "Azioni", fr: "Actions", ru: "Действия", tw: "操作", ko: "동작", ar: "الإجراءات" },
 
   saveRecurringButton: { jp: "固定項目を保存", en: "Save recurring item", de: "Fixposten speichern", es: "Guardar ítem recurrente", pt: "Salvar item recorrente", it: "Salva voce ricorrente", fr: "Enregistrer l'élément récurrent", ru: "Сохранить повторяющийся элемент", tw: "儲存固定項目", ko: "반복 항목 저장", ar: "حفظ البند المتكرر" },

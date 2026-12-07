@@ -60,7 +60,7 @@ export default function TargetAmountSetting({
                           left: 12, 
                           top: "50%", 
                           transform: "translateY(-50%)",
-                          color: "#8fa8c8",
+                          color: "#9dbbd8",
                           fontWeight: "bold"
                         }}>
                           {getCurrencyIcon(selectedCurrency)}
@@ -106,7 +106,7 @@ export default function TargetAmountSetting({
           </button>
         </div>
         {saveMessage && (
-          <span style={{ marginTop: 12, color: "#8fa8c8", display: "block", textAlign: "center" }}>
+          <span style={{ marginTop: 12, color: "#9dbbd8", display: "block", textAlign: "center" }}>
             {saveMessage}
           </span>
         )}

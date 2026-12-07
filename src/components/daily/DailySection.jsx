@@ -9,6 +9,23 @@ import {
 import { logError } from "../../lib/logger.js";
 import { matchesEntryFilter } from "../../lib/entryFilters.js";
 import { isRecurringActiveInMonth } from "../../lib/recurring.js";
+import { getTypeLabel } from "../../lib/entryAvatar.js";
+
+function formatDailyCategory(row) {
+  if (!row.categoryDisplay) return "-";
+  // Avoid double icons when categoryDisplay already starts with an emoji.
+  if (row.categoryDisplay.match(/^[\p{Emoji}]/u)) return row.categoryDisplay;
+  return `${row.categoryIcon || (row.type === "income" ? "💰" : "🍽️")} ${row.categoryDisplay}`;
+}
+
+function getDateParts(entryDate) {
+  const date = new Date(`${entryDate}T00:00:00`);
+  if (!entryDate || Number.isNaN(date.getTime())) return { day: "--", month: "" };
+  return {
+    day: String(date.getDate()),
+    month: date.toLocaleString(undefined, { month: "short" }).toUpperCase()
+  };
+}
 
 // This section includes both the form and the list, as they are closely related and likely to be used together. The form state is lifted up to avoid unnecessary re-renders of the list when the form state changes.
 export default function DailySection({
@@ -419,95 +436,110 @@ setPendingDeletePopup((current) => (current?.id === id ? null : current));
   const totalInvestment = dailyInvestment + recurringInvestment;
 
   return (
-    <article className="card">
-      <h2>{dailyTitle}</h2>
+    <article className="card entry-card">
+      <div className="entry-card-head">
+        <h2>{dailyTitle}</h2>
+      </div>
       {inlineError && <p className="error">{inlineError}</p>}
-      <table className="app-table daily-table">
-        <thead>
-          <tr>
-            <th>{t.actionsLabel || "Actions"}</th>
-            <th>{t.dateLabel}</th>
-            <th>{t.typeLabel}</th>
-            <th>{t.categoryLabel}</th>
-            <th>{t.titleLabel}</th>
-            <th style={{ textAlign: 'left' }}>{t.amountLabel}</th>
-            <th>{t.noteLabel}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {filteredDailyRows.map((row) => {
-            const isPendingDelete = pendingDeleteIds.includes(row.id);
-            const progress = deleteProgress[row.id] || 0;
-            const progressStyle = isPendingDelete ? {
-              background: `linear-gradient(to right, rgba(239, 68, 68, 0.2) 0%, rgba(239, 68, 68, 0.2) ${progress}%, transparent ${progress}%, transparent 100%)`,
-              transition: 'background 50ms linear'
-            } : {};
 
-            return (
-              <tr key={`daily-${row.id}`} className={`${inlineEditId === row.id ? 'daily-list-item--editing' : ''} ${isPendingDelete ? 'daily-list-item--pending-delete' : ''}`} style={progressStyle}>
-                <>
-                  <td style={{ whiteSpace: 'nowrap' }}>
-                    {isPendingDelete ? (
-                      <>
-                        <button type="button" className="inline-action" onClick={() => cancelPendingDelete(row.id)}>{t.restoreButton}</button>
-                        <div style={{ fontSize: '0.75rem', color: 'var(--ink-2)', marginTop: '4px' }}>{Math.round(progress)}%</div>
-                      </>
-                    ) : (
-                      <>
-                        <button
-                          type="button"
-                          className="inline-action icon-action"
-                          onClick={() => openFullPageEditor(row)}
-                          aria-label={t.editDailyButton || "Edit"}
-                          title={t.editDailyButton || "Edit"}
-                        >
-                          ✏️
-                        </button>
-                        <button
-                          type="button"
-                          className="inline-action danger-action icon-action"
-                          onClick={() => requestDelete(row.id)}
-                          aria-label={t.deleteButton || "Delete"}
-                          title={t.deleteButton || "Delete"}
-                        >
-                          🗑
-                        </button>
-                      </>
-                    )}
-                  </td>
-                  <td><strong>{row.entryDate}</strong></td>
-                  <td>{row.type}</td>
-                  <td>{row.categoryDisplay ? (() => {
-                    // Avoid double icons: if categoryDisplay already starts with an icon, don't add categoryIcon
-                    if (row.categoryDisplay.match(/^[\p{Emoji}]/u)) {
-                      return row.categoryDisplay;
-                    }
-                    return `${row.categoryIcon || (row.type === 'income' ? '💰' : '🍽️')} ${row.categoryDisplay}`;
-                  })() : '-'}</td>
-                  <td>{row.title}</td>
-                  <td style={{ textAlign: 'left' }}>{formatCurrency(row.amount, selectedCurrency, exchangeRates)}</td>
-                  <td>{row.note || '-'}</td>
-                </>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
       {(dailyRows.length > 0 || (filteredRecurring && filteredRecurring.length > 0)) && (
-        <div className="daily-totals">
+        <div className="daily-totals entry-summary">
           {totalFee > 0 && (
-            <span className="daily-total-fee">{t.monthlyExpenseTotal}: {formatCurrency(totalFee, selectedCurrency, exchangeRates)}</span>
+            <span className="entry-summary-chip daily-total-fee">
+              <small>{t.monthlyExpenseTotal}</small>
+              <strong>{formatCurrency(totalFee, selectedCurrency, exchangeRates)}</strong>
+            </span>
           )}
           {totalIncome > 0 && (
-            <span className="daily-total-income">{t.monthlyIncomeTotal}: {formatCurrency(totalIncome, selectedCurrency, exchangeRates)}</span>
+            <span className="entry-summary-chip daily-total-income">
+              <small>{t.monthlyIncomeTotal}</small>
+              <strong>{formatCurrency(totalIncome, selectedCurrency, exchangeRates)}</strong>
+            </span>
           )}
           {totalInvestment > 0 && (
             <>
-              <span className="daily-total-wealth">{t.totalWealth}: {formatCurrency(totalIncome - totalFee + totalInvestment, selectedCurrency, exchangeRates)}</span>
-              <span className="daily-total-investment">{t.monthlyInvestmentTotal}: {formatCurrency(totalInvestment, selectedCurrency, exchangeRates)}</span>
+              <span className="entry-summary-chip daily-total-wealth">
+                <small>{t.totalWealth}</small>
+                <strong>{formatCurrency(totalIncome - totalFee + totalInvestment, selectedCurrency, exchangeRates)}</strong>
+              </span>
+              <span className="entry-summary-chip daily-total-investment">
+                <small>{t.monthlyInvestmentTotal}</small>
+                <strong>{formatCurrency(totalInvestment, selectedCurrency, exchangeRates)}</strong>
+              </span>
             </>
           )}
         </div>
+      )}
+
+      {filteredDailyRows.length === 0 ? (
+        <p className="entry-empty">{t.noEntries || "No entries yet"}</p>
+      ) : (
+        <ul className="entry-list">
+          {filteredDailyRows.map((row) => {
+            const isPendingDelete = pendingDeleteIds.includes(row.id);
+            const progress = deleteProgress[row.id] || 0;
+            const { day, month } = getDateParts(row.entryDate);
+            const type = row.type || "fee";
+
+            return (
+              <li
+                key={`daily-${row.id}`}
+                className={`entry-item entry-item--${type} ${isPendingDelete ? "entry-item--pending-delete" : ""}`}
+              >
+                {isPendingDelete && (
+                  <span className="entry-delete-progress" style={{ width: `${progress}%` }} aria-hidden="true" />
+                )}
+                <span className="entry-date-tile" title={row.entryDate}>
+                  <strong>{day}</strong>
+                  <small>{month}</small>
+                </span>
+
+                <div className="entry-main">
+                  <strong className="entry-title">{row.title || "-"}</strong>
+                  <div className="entry-meta">
+                    <span className="entry-category">{formatDailyCategory(row)}</span>
+                    {row.note && <span className="entry-note">{row.note}</span>}
+                  </div>
+                </div>
+
+                <div className="entry-side">
+                  <strong className="entry-amount">{formatCurrency(row.amount, selectedCurrency, exchangeRates)}</strong>
+                  <span className={`entry-badge entry-badge--${type}`}>{getTypeLabel(type, t)}</span>
+                </div>
+
+                <div className="entry-actions">
+                  {isPendingDelete ? (
+                    <>
+                      <button type="button" className="inline-action" onClick={() => cancelPendingDelete(row.id)}>{t.restoreButton}</button>
+                      <span className="entry-progress-text">{Math.round(progress)}%</span>
+                    </>
+                  ) : (
+                    <>
+                      <button
+                        type="button"
+                        className="inline-action icon-action"
+                        onClick={() => openFullPageEditor(row)}
+                        aria-label={t.editDailyButton || "Edit"}
+                        title={t.editDailyButton || "Edit"}
+                      >
+                        ✏️
+                      </button>
+                      <button
+                        type="button"
+                        className="inline-action danger-action icon-action"
+                        onClick={() => requestDelete(row.id)}
+                        aria-label={t.deleteButton || "Delete"}
+                        title={t.deleteButton || "Delete"}
+                      >
+                        🗑
+                      </button>
+                    </>
+                  )}
+                </div>
+              </li>
+            );
+          })}
+        </ul>
       )}
 
       {/* Delete pending popup */}

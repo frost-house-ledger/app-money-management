@@ -9,22 +9,22 @@
 
 .history-badge--add {
   background: rgba(47, 188, 157, 0.18);
-  color: #2fbc9d;
+  color: #6ee7b7;
 }
 
 .history-badge--update {
   background: rgba(91, 168, 232, 0.18);
-  color: #5ba8e8;
+  color: #93c5fd;
 }
 
 .history-badge--delete {
   background: rgba(249, 127, 105, 0.18);
-  color: #f97f69;
+  color: var(--fee);
 }
 
 .history-badge--csv {
   background: rgba(91, 168, 232, 0.18);
-  color: #8fc9f5;
+  color: #7cc4ff;
 }
 
 .history-filters {
@@ -204,7 +204,7 @@
 }
 
 .history-arrow--delete {
-  color: #f97f69;
+  color: var(--fee);
 }
 
 @media (max-width: 560px) {

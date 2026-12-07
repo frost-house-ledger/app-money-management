@@ -14,11 +14,15 @@ const mockT = {
   noteLabel: "Note",
   frequencyAnnual: 'Annual',
   frequencyMonthly: 'Monthly',
+  monthlyExpenseTotal: 'Monthly expenses',
+  monthlyIncomeTotal: 'Monthly income',
+  monthlyInvestmentTotal: 'Monthly investments',
+  typeInvestment: 'Investment',
 };
 
 describe('RecurringListSection', () => {
   it('renders the table with headers', () => {
-    render(
+    const { container } = render(
       <RecurringListSection
         filteredRecurring={[]}
         recurringTitle="Test Title"
@@ -30,6 +34,7 @@ describe('RecurringListSection', () => {
     );
 
     expect(screen.getByText('Test Title')).toBeInTheDocument();
+    expect(container.querySelector('.entry-count')).toBeNull();
   });
 
   it('renders recurring data rows correctly', () => {
@@ -115,5 +120,31 @@ describe('RecurringListSection', () => {
     );
 
     expect(screen.getByText('Monthly')).toBeInTheDocument();
+  });
+
+  it('shows selected-month income, expense, and investment totals', () => {
+    const { container } = render(
+      <RecurringListSection
+        filteredRecurring={[
+          { id: 'monthly-fee', startMonth: '2023-01', type: 'fee', frequency: 'monthly', amount: 2500, title: 'Rent' },
+          { id: 'monthly-income', startMonth: '2023-01', type: 'income', frequency: 'monthly', amount: 50000, title: 'Salary' },
+          { id: 'monthly-investment', startMonth: '2023-01', type: 'investment', frequency: 'monthly', amount: 1200, title: 'Fund' },
+          { id: 'annual-not-active', startMonth: '2023-01', type: 'fee', frequency: 'annual', amount: 999, title: 'Insurance' },
+        ]}
+        recurringTitle="Test Title"
+        dailyCategoryOptions={[]}
+        selectedCurrency="JPY"
+        exchangeRates={{}}
+        selectedMonth="2023-04"
+        t={mockT}
+      />
+    );
+
+    const summary = container.querySelector('.monthly-recurring-summary');
+    expect(summary).toHaveTextContent('Monthly expenses');
+    expect(summary).toHaveTextContent('2,500');
+    expect(summary).toHaveTextContent('50,000');
+    expect(summary).toHaveTextContent('1,200');
+    expect(summary).not.toHaveTextContent('999');
   });
 });

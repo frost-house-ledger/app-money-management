@@ -34,9 +34,9 @@
   flex: 1;
   padding: 8px 10px;
   border-radius: 10px;
-  border: 1px solid var(--line);
-  background: var(--input-bg);
-  color: var(--ink);
+  border: 1px solid var(--field-line);
+  background: var(--field-bg);
+  color: var(--field-ink);
   max-width: 360px;
   font-size: 0.95rem;
   pointer-events: auto;
@@ -86,9 +86,9 @@
 .month-input {
   padding: 6px 8px;
   border-radius: 8px;
-  border: 1px solid var(--line);
-  background: var(--input-bg);
-  color: var(--ink);
+  border: 1px solid var(--field-line);
+  background: var(--field-bg);
+  color: var(--field-ink);
   width: 120px;
 }
 

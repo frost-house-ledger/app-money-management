@@ -256,8 +256,16 @@ export default function CategoryAnalysisPage({ selectedMonth, range, selectedCur
 
           {/* Top: Category table */}
           <div>
-            <div style={{ marginBottom: 12, fontSize: "1rem", color: "var(--fee)", fontWeight: 600 }}>
-              {t.targetAmountNote}
+            <div className="target-note-toolbar">
+              <p>{t.targetAmountNote}</p>
+              <div className="target-amount-actions">
+                <button className="secondary-button" type="button" onClick={() => openTargetSetting("month")}>
+                  {t.targetAmountForMonthButton || "Set monthly target"}
+                </button>
+                <button className="secondary-button" type="button" onClick={() => openTargetSetting("recurring")}>
+                  {t.targetAmountEveryMonthButton || "Set recurring monthly target"}
+                </button>
+              </div>
             </div>
             <table className="app-table" style={{ tableLayout: "fixed", width: "100%" }}>
               <thead>
@@ -298,18 +306,6 @@ export default function CategoryAnalysisPage({ selectedMonth, range, selectedCur
                 })}
               </tbody>
             </table>
-            
-            {/* monthly target price setting 
-              E.g: You cannot pay more than 400 Euro for food this month.
-            */}
-            <div style={{ marginTop: 16, display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-              <button className="secondary-button" type="button" onClick={() => openTargetSetting("month")}>
-                {t.targetAmountForMonthButton || "Set monthly target"}
-              </button>
-              <button className="secondary-button" type="button" onClick={() => openTargetSetting("recurring")}>
-                {t.targetAmountEveryMonthButton || "Set recurring monthly target"}
-              </button>
-            </div>
           </div>
         </div>
       </section>
@@ -343,8 +339,8 @@ export default function CategoryAnalysisPage({ selectedMonth, range, selectedCur
                   },
                 },
                 scales: {
-                  x: { stacked: true, grid: { color: "rgba(255,255,255,0.07)" }, ticks: { color: "#8fa8c8" } },
-                  y: { stacked: true, grid: { color: "rgba(255,255,255,0.07)" }, ticks: { color: "#8fa8c8" } },
+                  x: { stacked: true, grid: { color: "rgba(255,255,255,0.07)" }, ticks: { color: "#9dbbd8" } },
+                  y: { stacked: true, grid: { color: "rgba(255,255,255,0.07)" }, ticks: { color: "#9dbbd8" } },
                 },
               }}
               width={680}
@@ -355,7 +351,7 @@ export default function CategoryAnalysisPage({ selectedMonth, range, selectedCur
             {trendKeys.map((key, idx) => (
               <div key={key} style={{ display: "flex", alignItems: "center", gap: 8, fontSize: "0.875rem", flexShrink: 0 }}>
                 <div style={{ width: 14, height: 14, backgroundColor: COLORS[idx % COLORS.length], borderRadius: 2, flexShrink: 0 }}></div>
-                <span style={{ color: "#8fa8c8", whiteSpace: "nowrap" }}>{key}</span>
+                <span style={{ color: "#9dbbd8", whiteSpace: "nowrap" }}>{key}</span>
               </div>
             ))}
           </div>

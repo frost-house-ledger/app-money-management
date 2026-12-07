@@ -10,7 +10,7 @@
 
 .app-table thead th {
   padding: 10px 12px;
-  background: linear-gradient(90deg, rgba(15, 110, 176, 0.95), rgba(19, 98, 160, 0.95));
+  background: linear-gradient(90deg, #3a9be6, #62bff0);
   color: #fff;
   font-weight: 700;
   font-size: 0.95rem;
@@ -139,9 +139,9 @@
   text-align: center;
   padding: 8px 10px;
   border-radius: 8px;
-  border: 1px solid var(--line);
-  background: var(--input-bg);
-  color: var(--ink);
+  border: 1px solid var(--field-line);
+  background: var(--field-bg);
+  color: var(--field-ink);
 }
 
 .category-target-input.exceeded {
