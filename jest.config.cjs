@@ -6,6 +6,7 @@ module.exports = {
   },
   moduleNameMapper: {
     '^@/(.*)$': '<rootDir>/src/$1',
+    '\\.(png|jpe?g|gif|svg)$': '<rootDir>/test/fileMock.cjs',
     '\\.(css|less|scss|sass)$': 'identity-obj-proxy'
   },
 };
