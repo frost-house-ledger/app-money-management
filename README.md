@@ -219,8 +219,6 @@ Output (debug APK): `android/app/build/outputs/apk/debug/houseledger-debug.apk`
 ## **License**
 
 Free for personal and commercial use.
-However, you need to contact the author and developer for commercial use.
-
 
 ### **Support**
 
