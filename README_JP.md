@@ -4,10 +4,6 @@
 
 HouseLedger は tauri と React で作られた、軽量でプライバシー重視の家計管理アプリです。オフラインで動作し、デスクトップおよび Capacitor 経由の Android での日常利用を想定しています。
 
-## デモ
-
-[デモ動画](demo/video/demo_video.mp4)
-
 ## 作った理由
 
 - **シンプルかつ集中**: 日々の家計管理に必要なコア機能に絞り、余計な機能は持たせない設計です。
@@ -22,6 +18,51 @@ HouseLedger は tauri と React で作られた、軽量でプライバシー重
 - **同期** — Desktop と Android 間のオプション LAN 同期（クラウド不要）
 - **マルチ通貨** — 為替レートに基づく複数通貨表示
 - **多言語対応** — UI の多言語化とロケールに依存した書式設定
+
+## 画面デモ
+
+下記は README 用のサンプルデータを入れた画面です。実際のユーザーデータとは関係ありません。
+
+### 日次入力
+
+日々の費用・収入・投資を、日付・カテゴリ・金額つきのカードで確認できます。
+
+<img src="docs/screenshots/jp/daily-demo.png" alt="日次入力画面" width="900" />
+
+### 月次固定項目
+
+固定費・固定収入・定期投資を月単位で管理し、選択月の合計を確認できます。
+
+<img src="docs/screenshots/jp/monthly-demo.png" alt="月次固定項目画面" width="900" />
+
+### 統計
+
+年間の収入・費用推移と、月単位で確認できる収支・残高カレンダーを表示します。
+
+<img src="docs/screenshots/jp/statistics-demo.png" alt="統計画面" width="900" />
+
+### 分析
+
+カテゴリ別の支出比率、目標額との差、年間のカテゴリ推移を確認できます。
+
+<img src="docs/screenshots/jp/analysis-demo.png" alt="分析画面" width="900" />
+
+<details>
+<summary>履歴と設定</summary>
+
+#### 入力履歴
+
+追加・更新・削除の差分を時系列で確認できます。
+
+<img src="docs/screenshots/jp/history-demo.png" alt="入力履歴画面" width="900" />
+
+#### 設定
+
+表示言語、通貨、CSV入出力、LAN同期をまとめて管理できます。
+
+<img src="docs/screenshots/jp/settings-demo.png" alt="設定画面" width="900" />
+
+</details>
 
 
 ## 技術スタック
@@ -115,6 +156,8 @@ npm run release -- -v 0.2.0
 |---|---|
 | `ledger.sqlite` | 日次エントリと入力履歴 |
 | `recurring-items.json` | 月次の固定項目 |
+| `categories.json` | ユーザー定義のカテゴリ |
+| `settings.json` | ユーザー設定とアプリ設定 |
 
 ## ロードマップ
 

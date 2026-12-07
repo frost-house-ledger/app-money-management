@@ -9,10 +9,6 @@ Local-first personal finance — your data stays on your machine.
 HouseLedger is a focused, privacy-first finance app built with tauri and React.
 It’s lightweight, works offline, and is designed for daily use on desktop and Android (via Capacitor).
 
-## Demo
-
-[Demo video](demo/video/demo_video.mp4)
-
 
 ## **Why I created this app**
 
@@ -57,6 +53,51 @@ The alternatives below are good technologies, but they do not fit HouseLedger's 
 | **Sync** | Optional LAN sync between Desktop and Android (no cloud required). **Not available now** |
 | **Multi-currency** | Display amounts in multiple currencies with exchange-rate support. |
 | **Localization** | Multi-language UI and locale-aware formatting. |
+
+## **Screenshots**
+
+The images below use sample data created for the README and are unrelated to any real user data.
+
+### Daily entries
+
+Review daily expenses, income, and investments as cards with dates, categories, and amounts.
+
+<img src="docs/screenshots/en/daily-demo-en.png" alt="Daily entry screen" width="900" />
+
+### Monthly recurring items
+
+Manage recurring expenses, income, and investments, with totals for the selected month.
+
+<img src="docs/screenshots/en/monthly-demo-en.png" alt="Monthly recurring item screen" width="900" />
+
+### Statistics
+
+Compare annual income and expenses, then inspect daily cash flow and balance in a monthly calendar.
+
+<img src="docs/screenshots/en/statistics-demo-en.png" alt="Statistics screen" width="900" />
+
+### Analysis
+
+Review category totals, target-budget overruns, spending shares, and annual category trends.
+
+<img src="docs/screenshots/en/analysis-demo-en.png" alt="Analysis screen" width="900" />
+
+<details>
+<summary>History and settings</summary>
+
+#### Input history
+
+Review added, updated, and deleted values in a timeline.
+
+<img src="docs/screenshots/en/history-demo-en.png" alt="Input history screen" width="900" />
+
+#### Settings
+
+Manage language, currency, CSV backups, and LAN sync from one place.
+
+<img src="docs/screenshots/en/settings-demo-en.png" alt="Settings screen" width="900" />
+
+</details>
 
 
 ## **Local data storage**
