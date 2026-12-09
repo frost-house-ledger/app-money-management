@@ -114,7 +114,9 @@ export default function SavingsSimulationPanel({ annualRows, selectedCurrency, e
             return phaseMap;
           }
 
-          const startMonthOffset = Math.min(Math.max(1, monthOffset(startYYYYMM, phase.month)), months);
+          const requestedMonthOffset = monthOffset(startYYYYMM, phase.month);
+          if (requestedMonthOffset > months) return phaseMap;
+          const startMonthOffset = Math.max(1, requestedMonthOffset);
           const phaseIncome = phase.income === "" ? null : Number(phase.income);
           const phaseExpense = phase.expense === "" ? null : Number(phase.expense);
 

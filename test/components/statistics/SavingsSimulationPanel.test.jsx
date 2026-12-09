@@ -1,5 +1,5 @@
 import React from 'react';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import SavingsSimulationPanel from '../../../src/components/statistics/SavingsSimulationPanel.jsx';
 
 const mockT = {
@@ -83,5 +83,33 @@ describe('SavingsSimulationPanel', () => {
     expect(screen.getAllByText('￥200,000')).toHaveLength(15);
     expect(screen.getByText('￥1,100,000')).toBeInTheDocument();
     expect(screen.getByText('￥2,000,000')).toBeInTheDocument();
+  });
+
+  it('ignores a change month that falls after the projection period', () => {
+    render(
+      <SavingsSimulationPanel
+        annualRows={[]}
+        selectedCurrency="JPY"
+        exchangeRates={{}}
+        locale="en-US"
+        t={mockT}
+      />
+    );
+
+    fireEvent.change(screen.getByRole('textbox', { name: 'Current savings' }), { target: { value: '100000' } });
+    fireEvent.change(screen.getByRole('textbox', { name: 'Expected monthly income' }), { target: { value: '300' } });
+    fireEvent.change(screen.getByRole('textbox', { name: 'Expected monthly expense' }), { target: { value: '100' } });
+    fireEvent.change(screen.getByRole('spinbutton', { name: 'Simulation period (months)' }), { target: { value: '2' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Add income change' }));
+
+    const futureMonth = new Date();
+    futureMonth.setMonth(futureMonth.getMonth() + 3);
+    const futureMonthValue = `${futureMonth.getFullYear()}-${String(futureMonth.getMonth() + 1).padStart(2, '0')}`;
+    fireEvent.change(screen.getByLabelText('Change 1: starting month'), { target: { value: futureMonthValue } });
+    fireEvent.change(screen.getByRole('textbox', { name: 'Monthly income after the change 1' }), { target: { value: '999' } });
+
+    const monthCards = screen.getAllByRole('article');
+    expect(within(monthCards[1]).getByText('￥300')).toBeInTheDocument();
+    expect(within(monthCards[1]).getByText('￥100,400')).toBeInTheDocument();
   });
 });
