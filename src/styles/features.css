@@ -95,17 +95,87 @@
   border-bottom: 1px solid var(--line);
 }
 
-.savings-sim-head,
-.savings-sim-list li,
-.savings-sim-row {
-  grid-template-columns: 110px 1fr 1fr !important;
+.savings-sim-calendar {
+  display: grid;
+  gap: 18px;
 }
 
-.savings-sim-head {
+.savings-sim-year {
   display: grid;
-  margin-top: 4px;
-  gap: 8px;
-  padding: 0 8px 4px;
+  gap: 9px;
+}
+
+.savings-sim-year h3 {
+  margin: 0;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink);
+  font-size: 1rem;
+}
+
+.savings-sim-month-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.savings-sim-month-card {
+  display: grid;
+  gap: 9px;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: linear-gradient(180deg, rgba(34, 63, 94, 0.72), rgba(17, 40, 65, 0.78));
+}
+
+.savings-sim-month-card h4 {
+  margin: 0;
+  color: #c8e8ff;
+  font-size: 0.9rem;
+}
+
+.savings-sim-month-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 10px;
+}
+
+.savings-sim-month-value {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.savings-sim-month-value span {
+  color: var(--ink-soft);
+  font-size: 0.7rem;
+}
+
+.savings-sim-month-value strong {
+  overflow: hidden;
+  font-size: 0.8rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 760px) {
+  .savings-sim-month-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+}
+
+@media (max-width: 520px) {
+  .savings-sim-month-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 340px) {
+  .savings-sim-month-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 @media (max-width: 760px) {

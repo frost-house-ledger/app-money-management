@@ -1,12 +1,62 @@
 import React from 'react';
-import { render } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import SavingsSimulationPanel from '../../../src/components/statistics/SavingsSimulationPanel.jsx';
 
-const mockT = {};
+const mockT = {
+  savingsSimTitle: 'Savings simulation',
+  savingsSimSubtext: 'Projection intro',
+  savingsSimCurrentLabel: 'Current savings',
+  savingsSimIncomeLabel: 'Expected monthly income',
+  savingsSimExpenseLabel: 'Expected monthly expense',
+  savingsSimMonthsLabel: 'Simulation period (months)',
+  savingsSimIncomeChangesLabel: 'Income changes',
+  savingsSimIncomeChangesHelp: 'Add changes',
+  savingsSimChangeMonthLabel: 'Change month',
+  savingsSimIncomeChangeAmountLabel: 'Monthly income after the change',
+  savingsSimExpenseChangeAmountLabel: 'Monthly expense after the change',
+  savingsSimIncomeChangeAfterLabel: 'Change {index}: starting month',
+  savingsSimAddIncomeChange: 'Add income change',
+  savingsSimRemoveIncomeChange: 'Remove',
+  savingsSimAutoFill: 'Fill from actual avg',
+  savingsSimColIncome: 'Income',
+  savingsSimColExpense: 'Expense',
+  savingsSimColMonthly: 'Monthly balance',
+  savingsSimColSavings: 'Projected savings',
+  savingsSimNoData: 'Enter values',
+  actionsLabel: 'Actions',
+};
 
 describe('SavingsSimulationPanel', () => {
   it('renders the panel', () => {
     render(<SavingsSimulationPanel t={mockT} />);
     expect(document.body).toBeInTheDocument();
+  });
+
+  it('groups projected monthly balances and savings into year calendars', () => {
+    render(
+      <SavingsSimulationPanel
+        annualRows={[]}
+        selectedCurrency="JPY"
+        exchangeRates={{}}
+        locale="en-US"
+        t={mockT}
+      />
+    );
+
+    fireEvent.change(screen.getByRole('textbox', { name: 'Current savings' }), { target: { value: '1000000' } });
+    fireEvent.change(screen.getByRole('textbox', { name: 'Expected monthly income' }), { target: { value: '300000' } });
+    fireEvent.change(screen.getByRole('textbox', { name: 'Expected monthly expense' }), { target: { value: '200000' } });
+    fireEvent.change(screen.getByRole('spinbutton', { name: 'Simulation period (months)' }), { target: { value: '14' } });
+
+    expect(screen.getByRole('region', { name: '2027' })).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: '2028' })).toBeInTheDocument();
+    expect(screen.getAllByRole('article')).toHaveLength(14);
+    expect(screen.getAllByText('Jan')).toHaveLength(2);
+    expect(screen.getAllByText('Feb')).toHaveLength(2);
+    expect(screen.getAllByText('￥100,000')).toHaveLength(14);
+    expect(screen.getAllByText('￥300,000')).toHaveLength(14);
+    expect(screen.getAllByText('￥200,000')).toHaveLength(14);
+    expect(screen.getByText('￥1,100,000')).toBeInTheDocument();
+    expect(screen.getByText('￥2,000,000')).toBeInTheDocument();
   });
 });

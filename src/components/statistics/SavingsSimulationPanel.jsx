@@ -26,7 +26,7 @@ function createIncomePhase() {
   };
 }
 
-export default function SavingsSimulationPanel({ annualRows, selectedCurrency, exchangeRates, t }) {
+export default function SavingsSimulationPanel({ annualRows, selectedCurrency, exchangeRates, locale, t }) {
   const safeAnnualRows = Array.isArray(annualRows) ? annualRows : [];
   const [currentSavings, setCurrentSavings] = useState("");
   const [monthlyIncome, setMonthlyIncome] = useState("");
@@ -144,6 +144,8 @@ export default function SavingsSimulationPanel({ annualRows, selectedCurrency, e
       const prevSavings = i === 1 ? initial : rows[i - 2].savings;
       rows.push({
         month: addSimMonth(startYYYYMM, i),
+        income: currentIncome,
+        expense: currentExpense,
         monthlyBalance,
         savings: prevSavings + monthlyBalance
       });
@@ -154,6 +156,25 @@ export default function SavingsSimulationPanel({ annualRows, selectedCurrency, e
       return [];
     }
   }, [currentSavings, incomePhases, monthlyExpense, monthlyIncome, simMonths]);
+
+  const resultsByYear = useMemo(() => {
+    const groups = new Map();
+    const monthFormatter = new Intl.DateTimeFormat(locale || undefined, {
+      month: "short",
+      timeZone: "UTC"
+    });
+
+    for (const row of simResult) {
+      const year = row.month.slice(0, 4);
+      if (!groups.has(year)) groups.set(year, []);
+      groups.get(year).push({
+        ...row,
+        monthLabel: monthFormatter.format(new Date(`${row.month}-01T00:00:00Z`))
+      });
+    }
+
+    return Array.from(groups, ([year, months]) => ({ year, months }));
+  }, [locale, simResult]);
 
   try {
     return (
@@ -287,28 +308,42 @@ export default function SavingsSimulationPanel({ annualRows, selectedCurrency, e
       {simResult.length === 0 ? (
         <p className="subtext savings-sim-empty">{t.savingsSimNoData}</p>
       ) : (
-        <>
-          <div className="annual-list-head savings-sim-head">
-            <span>{t.savingsSimColMonth}</span>
-            <span>{t.savingsSimColMonthly}</span>
-            <span>{t.savingsSimColSavings}</span>
-          </div>
-          <ul className="list savings-sim-list">
-            {simResult.map((row) => (
-              <li key={row.month} className="savings-sim-row">
-                <strong>{row.month}</strong>
-                <span
-                  className={row.monthlyBalance >= 0 ? "positive-value" : "negative-value"}
-                >
-                  {formatCurrency(row.monthlyBalance, selectedCurrency, exchangeRates)}
-                </span>
-                <span className={row.savings >= 0 ? "" : "negative-value"}>
-                  {formatCurrency(row.savings, selectedCurrency, exchangeRates)}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </>
+        <div className="savings-sim-calendar">
+          {resultsByYear.map(({ year, months }) => (
+            <section className="savings-sim-year" key={year} aria-label={year}>
+              <h3>{year}</h3>
+              <div className="savings-sim-month-grid">
+                {months.map((row) => (
+                  <article className="savings-sim-month-card" key={row.month}>
+                    <h4>{row.monthLabel}</h4>
+                    <div className="savings-sim-month-metrics">
+                      <div className="savings-sim-month-value">
+                        <span>{t.savingsSimColIncome}</span>
+                        <strong>{formatCurrency(row.income, selectedCurrency, exchangeRates)}</strong>
+                      </div>
+                      <div className="savings-sim-month-value">
+                        <span>{t.savingsSimColExpense}</span>
+                        <strong>{formatCurrency(row.expense, selectedCurrency, exchangeRates)}</strong>
+                      </div>
+                      <div className="savings-sim-month-value">
+                        <span>{t.savingsSimColMonthly}</span>
+                        <strong className={row.monthlyBalance >= 0 ? "positive-value" : "negative-value"}>
+                          {formatCurrency(row.monthlyBalance, selectedCurrency, exchangeRates)}
+                        </strong>
+                      </div>
+                      <div className="savings-sim-month-value">
+                        <span>{t.savingsSimColSavings}</span>
+                        <strong className={row.savings >= 0 ? "" : "negative-value"}>
+                          {formatCurrency(row.savings, selectedCurrency, exchangeRates)}
+                        </strong>
+                      </div>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </section>
+          ))}
+        </div>
       )}
       </section>
     );

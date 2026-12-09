@@ -79,7 +79,7 @@ Compare annual income and expenses, then inspect daily cash flow and balance in 
 
 ### Savings simulation
 
-Try different starting savings, monthly income and expenses, and future change points to compare projected balances.
+Try different starting savings, monthly income and expenses, and future change points to compare monthly balances in a year-grouped calendar.
 
 <img src="docs/en/screenshots/savings-simulation-demo-en.png" alt="Savings simulation screen" width="900" />
 

@@ -2,7 +2,7 @@
 
 Open **Savings simulation** from Statistics to project future savings from a starting balance and expected monthly income and expenses. Values are used only for the projection; the simulation does not create transactions or change your actual balance.
 
-![Savings simulation inputs and a 12-month projection](screenshots/savings-simulation-demo-en.png)
+![Savings simulation inputs and projected savings in a month-by-month calendar](screenshots/savings-simulation-demo-en.png)
 
 ## Inputs
 
@@ -16,7 +16,9 @@ Open **Savings simulation** from Statistics to project future savings from a sta
 
 When available, **Fill from actual avg** fills the income and expense inputs with averages from the monthly data loaded for Statistics. You can edit those values afterward.
 
-## Calculation
+## Month calendar and calculation
+
+Results are grouped by year in a month-by-month calendar. Each month card shows income, expenses, the monthly balance, and projected end-of-month savings. Longer projections are split into year groups to make changes over time easier to scan.
 
 The projection uses a simple monthly calculation:
 

@@ -593,6 +593,7 @@ export default function StatisticsSummaryPage({ selectedMonth, setSelectedMonth 
                 annualRows={rows}
                 selectedCurrency={selectedCurrency}
                 exchangeRates={exchangeRates}
+                locale={locale}
                 t={t}
               />
 
