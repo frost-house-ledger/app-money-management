@@ -15,9 +15,11 @@ HouseLedger は tauri と React で作られた、軽量でプライバシー重
 
 - **コア** — 日次エントリ、月次の固定項目、編集可能な履歴（差分表示）
 - **分析** — 月次グラフ、カテゴリ別内訳、年次サマリー
+- **貯金シミュレーション** — 現在の貯金額と月間収支から将来の推移を試算。変更月ごとの収入・支出も設定可能（[使い方と計算方法](docs/jp/SAVINGS_SIMULATION.md)）
 - **同期** — Desktop と Android 間のオプション LAN 同期（クラウド不要）
 - **マルチ通貨** — 為替レートに基づく複数通貨表示
 - **多言語対応** — UI の多言語化とロケールに依存した書式設定
+- **CSV入出力** — [CSV形式・インポート手順・テンプレート](docs/jp/DATA_BACKUP.md#csv-import-export)
 
 ## 画面デモ
 
@@ -40,6 +42,14 @@ HouseLedger は tauri と React で作られた、軽量でプライバシー重
 年間の収入・費用推移と、月単位で確認できる収支・残高カレンダーを表示します。
 
 <img src="docs/jp/screenshots/statistics-demo.png" alt="統計画面" width="900" />
+
+### 貯金シミュレーション
+
+現在の貯金額、月間収入・支出、変更月ごとの金額を入力して、将来の貯金見込みを比較できます。
+
+<img src="docs/jp/screenshots/savings-simulation-demo.png" alt="貯金シミュレーション画面" width="900" />
+
+計算例・入力方法・制約は[貯金シミュレーションガイド](docs/jp/SAVINGS_SIMULATION.md)を参照してください。
 
 ### 分析
 
@@ -143,7 +153,7 @@ npm run release -- -v 0.2.0
 
 ## ドキュメント
 
-- [バックアップと復元](docs/jp/DATA_BACKUP.md) — バックアップ方法、復元手順、保存場所、CSV の範囲、LAN 同期時の注意点
+- [バックアップと復元](docs/jp/DATA_BACKUP.md) — バックアップ方法、復元手順、保存場所、[CSV形式とテンプレート](docs/jp/DATA_BACKUP.md#csv-import-export)、LAN 同期時の注意点
 - [アーキテクチャ](docs/jp/ARCHITECTURE.md) — React、tauri、SQLite、Capacitor、API アダプター、LAN 同期の役割
 - [リリースガイド](docs/jp/RELEASE.md) — リリースコマンド、ドライラン、ブランチ要件、Windows インストーラー
 - [セキュリティポリシー](SECURITY.md) — 脆弱性の報告方法とセキュリティ上の注意

@@ -49,10 +49,11 @@ The alternatives below are good technologies, but they do not fit HouseLedger's 
 | Feature | Description |
 |---|---|
 | **Core** | Daily entries, recurring items, and editable history with diffs. |
-| **Analysis** | Monthly charts, category breakdowns, and annual summaries. |
+| **Analysis** | Monthly charts, category breakdowns, annual summaries, and [savings projections](docs/en/SAVINGS_SIMULATION.md). |
 | **Sync** | Optional LAN sync between Desktop and Android (no cloud required). **Not available now** |
 | **Multi-currency** | Display amounts in multiple currencies with exchange-rate support. |
 | **Localization** | Multi-language UI and locale-aware formatting. |
+| **CSV import/export** | [CSV formats, import steps, and the downloadable template](docs/en/DATA_BACKUP.md#csv-import-export). |
 
 ## **Screenshots**
 
@@ -75,6 +76,14 @@ Manage recurring expenses, income, and investments, with totals for the selected
 Compare annual income and expenses, then inspect daily cash flow and balance in a monthly calendar.
 
 <img src="docs/en/screenshots/statistics-demo-en.png" alt="Statistics screen" width="900" />
+
+### Savings simulation
+
+Try different starting savings, monthly income and expenses, and future change points to compare projected balances.
+
+<img src="docs/en/screenshots/savings-simulation-demo-en.png" alt="Savings simulation screen" width="900" />
+
+See the [savings simulation guide](docs/en/SAVINGS_SIMULATION.md) for the calculation, example, and limitations.
 
 ### Analysis
 
@@ -201,7 +210,7 @@ Output (debug APK): `android/app/build/outputs/apk/debug/houseledger-debug.apk`
 
 ## **Documentation**
 
-- [Backup and restore](docs/en/DATA_BACKUP.md) — backup methods, restore steps, storage locations, CSV scope, and LAN sync precautions.
+- [Backup and restore](docs/en/DATA_BACKUP.md) — backup methods, restore steps, storage locations, [CSV formats and template](docs/en/DATA_BACKUP.md#csv-import-export), and LAN sync precautions.
 - [Architecture](docs/en/ARCHITECTURE.md) — React, tauri, SQLite, Capacitor, API adapters, and LAN sync responsibilities.
 - [Release Guide](docs/en/RELEASE.md) — release commands, dry runs, branch requirements, and Windows installers.
 - [Security Policy](SECURITY.md) — vulnerability reporting and security guidance.

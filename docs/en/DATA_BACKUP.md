@@ -40,16 +40,58 @@ Exported files use the pattern `amm-<scope>-backup-YYYY-MM-DD.csv`.
 
 Keep exported files in a secure location. CSV files are not encrypted and may contain amounts, titles, notes, and category information.
 
+<a id="csv-import-export"></a>
+
+## CSV import formats
+
+CSV import supports two formats:
+
+1. **Legacy format (`format.csv` layout)**: for importing daily entries prepared in another finance app or spreadsheet.
+2. **HouseLedger backup format**: for restoring daily and monthly data exported by the app. A `record_scope` column identifies each row's scope.
+
+### Legacy format template
+
+[Download format.csv](../format.csv)
+
+| Column | Required | Contents and format |
+| --- | --- | --- |
+| `date` | Yes | Date in `YYYY-MM-DD` format (for example, `2026-05-08`) |
+| `type` | Yes | `expense` or `income`. `expense` imports as an app expense; `income` imports as income |
+| `title` | Yes | Entry title |
+| `price` or `amount` | One is required | Non-negative number; enter without thousands separators or currency symbols |
+| `category` | No | Category ID, such as `food`, `transport`, or `utilities`. Unknown IDs are added as new categories |
+| `description` or `note` | No | Note |
+
+Column names are case-insensitive. Use lowercase category IDs, not localized display names. The legacy format does not preserve investment as a separate entry type. To restore app backups that include investments, use the HouseLedger backup format.
+
+CSV files use UTF-8 and comma-separated values. Quote fields containing commas or quotation marks according to CSV rules; escape a quotation mark by doubling it (`""`). Avoid line breaks inside cells.
+
+### HouseLedger backup format
+
+Import files exported by HouseLedger without manually changing their headers or `record_scope` values. The main columns are:
+
+| Column | Purpose |
+| --- | --- |
+| `record_scope` | `daily` entry or `monthly` recurring item |
+| `type`, `title`, `amount` | Entry type, title, and amount |
+| `entry_date` | Daily entry date (`YYYY-MM-DD`) |
+| `start_month`, `end_month` | Recurring item's start and end (`YYYY-MM`). End month may be empty |
+| `category_id`, `category_name_jp`, `category_name_en`, `category_name_de`, `category_icon` | Category information |
+| `note` | Daily entry note |
+| `id`, `sync_id`, `created_at`, `updated_at` | Record identity, sync, and timestamps |
+
 
 ## Restore from CSV
 
 1. Export a fresh backup from the current installation before importing anything.
-2. Confirm that the CSV was created by HouseLedger and contains the expected columns.
+2. Check the CSV format and columns. For a legacy CSV, use the template above.
 3. Import the CSV from the application import action.
 4. Review the daily and monthly screens after import.
 5. Check a few totals and categories against the original backup.
 
-Do not open and resave the file in a spreadsheet application if possible. Spreadsheet software may change dates, numeric precision, or encoding.
+Daily entries with content identical to existing entries are skipped during import. Create a backup before importing.
+
+Avoid opening and resaving CSV files in spreadsheet software if possible. It may change dates, numeric precision, encoding, or column names.
 
 
 ## Direct Desktop backup

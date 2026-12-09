@@ -102,7 +102,10 @@
 }
 
 .savings-sim-head {
+  display: grid;
   margin-top: 4px;
+  gap: 8px;
+  padding: 0 8px 4px;
 }
 
 @media (max-width: 760px) {
