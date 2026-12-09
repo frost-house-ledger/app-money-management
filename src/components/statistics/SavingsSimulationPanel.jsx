@@ -56,6 +56,9 @@ export default function SavingsSimulationPanel({ annualRows, selectedCurrency, e
     }
   }, [safeAnnualRows]);
 
+  const hasMonthlyEstimate = monthlyIncome !== "" && monthlyExpense !== "";
+  const monthlyEstimate = Number(monthlyIncome) - Number(monthlyExpense);
+
   function handleAutoFill() {
     setMonthlyIncome(String(avgIncome));
     setMonthlyExpense(String(avgExpense));
@@ -182,67 +185,105 @@ export default function SavingsSimulationPanel({ annualRows, selectedCurrency, e
         <h2>{t.savingsSimTitle}</h2>
         <p className="subtext">{t.savingsSimSubtext}</p>
 
-      <div className="savings-sim-inputs">
-        <label>
-          {t.savingsSimCurrentLabel}
-          <input
-            type="text"
-            inputMode="decimal"
-            value={formatNumericInput(currentSavings)}
-            onChange={(e) => setCurrentSavings(sanitizeNumericInput(e.target.value))}
-            placeholder="0"
-          />
-        </label>
+      <section className="savings-sim-baseline" aria-labelledby="savings-sim-baseline-title">
+        <div className="savings-sim-baseline-header">
+          <div>
+            <h3 id="savings-sim-baseline-title">{t.savingsSimBaselineTitle}</h3>
+            <p>{t.savingsSimBaselineHelp}</p>
+          </div>
+          {safeAnnualRows.length > 0 && (
+            <button type="button" className="secondary-button savings-sim-autofill" onClick={handleAutoFill}>
+              {t.savingsSimAutoFill}
+            </button>
+          )}
+        </div>
 
-        <label>
-          {t.savingsSimIncomeLabel}
-          <input
-            type="text"
-            inputMode="decimal"
-            value={formatNumericInput(monthlyIncome)}
-            onChange={(e) => setMonthlyIncome(sanitizeNumericInput(e.target.value))}
-            placeholder="0"
-          />
-        </label>
+        <div className="savings-sim-inputs">
+          <label className="savings-sim-current-field">
+            <span>{t.savingsSimCurrentLabel}</span>
+            <input
+              type="text"
+              inputMode="decimal"
+              value={formatNumericInput(currentSavings)}
+              onChange={(e) => setCurrentSavings(sanitizeNumericInput(e.target.value))}
+              placeholder="0"
+            />
+          </label>
 
-        <label>
-          {t.savingsSimExpenseLabel}
-          <input
-            type="text"
-            inputMode="decimal"
-            value={formatNumericInput(monthlyExpense)}
-            onChange={(e) => setMonthlyExpense(sanitizeNumericInput(e.target.value))}
-            placeholder="0"
-          />
-        </label>
+          <label>
+            <span>{t.savingsSimIncomeLabel}</span>
+            <input
+              type="text"
+              inputMode="decimal"
+              value={formatNumericInput(monthlyIncome)}
+              onChange={(e) => setMonthlyIncome(sanitizeNumericInput(e.target.value))}
+              placeholder="0"
+            />
+          </label>
 
-        <label>
-          {t.savingsSimMonthsLabel}
-          <input
-            type="number"
-            min="1"
-            max="120"
-            value={simMonths}
-            onChange={(e) => setSimMonths(e.target.value)}
-          />
-        </label>
-      </div>
+          <label>
+            <span>{t.savingsSimExpenseLabel}</span>
+            <input
+              type="text"
+              inputMode="decimal"
+              value={formatNumericInput(monthlyExpense)}
+              onChange={(e) => setMonthlyExpense(sanitizeNumericInput(e.target.value))}
+              placeholder="0"
+            />
+          </label>
 
-      <br />
+          <label>
+            <span>{t.savingsSimMonthsLabel}</span>
+            <input
+              type="number"
+              min="1"
+              max="120"
+              value={simMonths}
+              onChange={(e) => setSimMonths(e.target.value)}
+            />
+          </label>
+        </div>
+
+        {hasMonthlyEstimate && Number.isFinite(monthlyEstimate) && (
+          <div className="savings-sim-net-preview" aria-live="polite">
+            <div className="savings-sim-net-equation">
+              <span>{formatCurrency(Number(monthlyIncome), selectedCurrency, exchangeRates)}</span>
+              <b aria-hidden="true">−</b>
+              <span>{formatCurrency(Number(monthlyExpense), selectedCurrency, exchangeRates)}</span>
+              <b aria-hidden="true">=</b>
+              <strong className={monthlyEstimate >= 0 ? "positive-value" : "negative-value"}>
+                {formatCurrency(monthlyEstimate, selectedCurrency, exchangeRates)}
+                <small>{t.savingsSimPerMonth}</small>
+              </strong>
+            </div>
+            <span className="savings-sim-net-label">{t.savingsSimColMonthly}</span>
+          </div>
+        )}
+      </section>
 
       <div className="savings-sim-phase-list">
         <div className="savings-sim-phase-toolbar">
-          <p className="savings-sim-phase-title">{t.savingsSimIncomeChangesLabel}</p>
+          <div className="savings-sim-phase-copy">
+            <h3 className="savings-sim-phase-title">{t.savingsSimIncomeChangesLabel}</h3>
+            <p className="subtext savings-sim-phase-help">{t.savingsSimIncomeChangesHelp}</p>
+          </div>
+          <button
+            type="button"
+            className="secondary-button savings-sim-phase-add"
+            onClick={handleAddIncomePhase}
+          >
+            {t.savingsSimAddIncomeChange}
+          </button>
         </div>
 
-        <p className="subtext savings-sim-phase-help">{t.savingsSimIncomeChangesHelp}</p>
-
-        <div className="savings-sim-phase-head" aria-hidden="true">
-          <span>{t.savingsSimChangeMonthLabel}</span>
-          <span>{t.savingsSimIncomeChangeAmountLabel}</span>
-          <span>{t.savingsSimExpenseChangeAmountLabel}</span>
-          <span>{t.actionsLabel}</span>
-        </div>
+        {incomePhases.length > 0 && (
+          <div className="savings-sim-phase-head" aria-hidden="true">
+            <span>{t.savingsSimChangeMonthLabel}</span>
+            <span>{t.savingsSimIncomeChangeAmountLabel}</span>
+            <span>{t.savingsSimExpenseChangeAmountLabel}</span>
+            <span>{t.actionsLabel}</span>
+          </div>
+        )}
         
         {incomePhases.map((phase, index) => (
           <div key={phase.id} className="savings-sim-phase-row">
@@ -287,23 +328,6 @@ export default function SavingsSimulationPanel({ annualRows, selectedCurrency, e
           </div>
         ))}
       </div>
-
-      <div className="savings-sim-actions">
-        <button
-          type="button"
-          className="secondary-button savings-sim-phase-add"
-          onClick={handleAddIncomePhase}
-        >
-          {t.savingsSimAddIncomeChange}
-        </button>
-        {safeAnnualRows.length > 0 && (
-          <button type="button" className="secondary-button savings-sim-autofill" onClick={handleAutoFill}>
-            {t.savingsSimAutoFill}
-          </button>
-        )}
-      </div>
-
-      <br />
 
       {simResult.length === 0 ? (
         <p className="subtext savings-sim-empty">{t.savingsSimNoData}</p>

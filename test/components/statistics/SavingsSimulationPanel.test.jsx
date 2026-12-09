@@ -5,6 +5,9 @@ import SavingsSimulationPanel from '../../../src/components/statistics/SavingsSi
 const mockT = {
   savingsSimTitle: 'Savings simulation',
   savingsSimSubtext: 'Projection intro',
+  savingsSimBaselineTitle: 'Starting scenario',
+  savingsSimBaselineHelp: 'Set your starting savings and expected monthly income and expenses.',
+  savingsSimPerMonth: 'per month',
   savingsSimCurrentLabel: 'Current savings',
   savingsSimIncomeLabel: 'Expected monthly income',
   savingsSimExpenseLabel: 'Expected monthly expense',
@@ -32,6 +35,28 @@ describe('SavingsSimulationPanel', () => {
     expect(document.body).toBeInTheDocument();
   });
 
+  it('groups the starting assumptions and previews the monthly net', () => {
+    render(
+      <SavingsSimulationPanel
+        annualRows={[]}
+        selectedCurrency="JPY"
+        exchangeRates={{}}
+        t={mockT}
+      />
+    );
+
+    expect(screen.getByRole('heading', { name: 'Starting scenario' })).toBeInTheDocument();
+    expect(screen.queryByText('Change month')).not.toBeInTheDocument();
+    fireEvent.change(screen.getByRole('textbox', { name: 'Expected monthly income' }), { target: { value: '300000' } });
+    fireEvent.change(screen.getByRole('textbox', { name: 'Expected monthly expense' }), { target: { value: '200000' } });
+
+    expect(screen.getByText('￥100,000')).toBeInTheDocument();
+    expect(screen.getByText('per month')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Add income change' }));
+    expect(screen.getByText('Change month')).toBeInTheDocument();
+  });
+
   it('groups projected monthly balances and savings into year calendars', () => {
     render(
       <SavingsSimulationPanel
@@ -53,9 +78,9 @@ describe('SavingsSimulationPanel', () => {
     expect(screen.getAllByRole('article')).toHaveLength(14);
     expect(screen.getAllByText('Jan')).toHaveLength(2);
     expect(screen.getAllByText('Feb')).toHaveLength(2);
-    expect(screen.getAllByText('￥100,000')).toHaveLength(14);
-    expect(screen.getAllByText('￥300,000')).toHaveLength(14);
-    expect(screen.getAllByText('￥200,000')).toHaveLength(14);
+    expect(screen.getAllByText('￥100,000')).toHaveLength(15);
+    expect(screen.getAllByText('￥300,000')).toHaveLength(15);
+    expect(screen.getAllByText('￥200,000')).toHaveLength(15);
     expect(screen.getByText('￥1,100,000')).toBeInTheDocument();
     expect(screen.getByText('￥2,000,000')).toBeInTheDocument();
   });

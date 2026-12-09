@@ -10,13 +10,80 @@
 
 .savings-sim-panel {
   display: grid;
+  gap: 16px;
+}
+
+.savings-sim-baseline {
+  display: grid;
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid rgba(125, 196, 250, 0.24);
+  border-radius: 18px;
+  background:
+    radial-gradient(120% 140% at 100% 0%, rgba(74, 144, 226, 0.12), transparent 58%),
+    linear-gradient(160deg, rgba(22, 49, 78, 0.8), rgba(11, 29, 49, 0.7));
+}
+
+.savings-sim-baseline-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
   gap: 12px;
+}
+
+.savings-sim-baseline-header h3 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 0.95rem;
+}
+
+.savings-sim-baseline-header p {
+  margin: 4px 0 0;
+  color: var(--ink-soft);
+  font-size: 0.78rem;
 }
 
 .savings-sim-inputs {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  align-items: end;
+}
+
+.savings-sim-inputs label {
+  min-width: 0;
+  margin: 0;
+  gap: 6px;
+  font-size: 0.78rem;
+}
+
+.savings-sim-inputs input {
+  width: 100%;
+  min-width: 0;
+}
+
+.savings-sim-inputs .savings-sim-current-field {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(130px, 0.32fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid rgba(111, 202, 245, 0.2);
+  border-radius: 14px;
+  background: rgba(111, 202, 245, 0.07);
+  color: #c8e8ff;
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+
+.savings-sim-inputs .savings-sim-current-field input {
+  min-height: 48px;
+  border-color: rgba(139, 211, 255, 0.38);
+  background: rgba(7, 24, 42, 0.86);
+  font-family: Outfit, sans-serif;
+  font-size: 1.15rem;
+  font-weight: 700;
 }
 
 .savings-sim-autofill,
@@ -34,26 +101,37 @@
 
 .savings-sim-phase-list {
   display: grid;
-  gap: 10px;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: rgba(5, 18, 34, 0.24);
 }
 
 .savings-sim-phase-toolbar {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 12px;
   flex-wrap: wrap;
 }
 
+.savings-sim-phase-copy {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
 .savings-sim-phase-title {
   margin: 0;
-  font-size: 1.2rem;
+  font-size: 0.95rem;
   font-weight: 700;
   color: var(--ink);
 }
 
-.savings-sim-phase-help {
-  margin: -2px 0 0;
+.savings-sim-phase-copy .savings-sim-phase-help {
+  margin: 0;
+  font-size: 0.78rem;
 }
 
 .savings-sim-phase-row {
@@ -65,20 +143,85 @@
 
 .savings-sim-phase-head {
   display: grid;
-  grid-template-columns: minmax(180px, 1fr) minmax(180px, 1fr) minmax(180px, 1fr) auto;
-  gap: 10px;
+  grid-template-columns: minmax(150px, 0.9fr) minmax(180px, 1fr) minmax(180px, 1fr) auto;
+  gap: 8px;
+  padding: 0 4px;
   color: var(--ink-soft);
-  font-size: 0.82rem;
+  font-size: 0.74rem;
   font-weight: 600;
 }
 
 .savings-sim-phase-head span:last-child {
-  min-width: 92px;
+  min-width: 80px;
 }
 
 .savings-sim-phase-cell {
   min-width: 0;
   margin: 0;
+}
+
+.savings-sim-phase-row {
+  gap: 8px;
+}
+
+.savings-sim-phase-row input {
+  width: 100%;
+}
+
+.savings-sim-phase-row .savings-sim-phase-remove {
+  align-self: end;
+}
+
+.savings-sim-phase-add,
+.savings-sim-autofill {
+  flex-shrink: 0;
+  border: 1px solid rgba(139, 211, 255, 0.52);
+  background: rgba(111, 202, 245, 0.12);
+  color: #c8e8ff;
+}
+
+.savings-sim-net-preview {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.035);
+}
+
+.savings-sim-net-equation {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  color: var(--ink-soft);
+  font-family: Outfit, sans-serif;
+  font-size: 0.92rem;
+}
+
+.savings-sim-net-equation b {
+  color: var(--ink-soft);
+  font-weight: 500;
+}
+
+.savings-sim-net-equation strong {
+  font-size: 1.05rem;
+}
+
+.savings-sim-net-equation small {
+  margin-left: 4px;
+  color: var(--ink-soft);
+  font-family: "M PLUS 1", "Yu Gothic", sans-serif;
+  font-size: 0.72rem;
+  font-weight: 500;
+}
+
+.savings-sim-net-label {
+  color: var(--ink-soft);
+  font-size: 0.72rem;
 }
 
 .savings-sim-empty {
@@ -179,8 +322,36 @@
 }
 
 @media (max-width: 760px) {
+  .savings-sim-inputs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .savings-sim-baseline-header {
+    align-items: flex-start;
+  }
+
   .savings-sim-phase-head { display: none; }
   .savings-sim-phase-row { grid-template-columns: 1fr; }
+  .savings-sim-baseline { padding: 12px; }
+}
+
+@media (max-width: 520px) {
+  .savings-sim-inputs {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .savings-sim-inputs .savings-sim-current-field {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+
+  .savings-sim-baseline-header {
+    display: grid;
+  }
+
+  .savings-sim-net-preview {
+    display: grid;
+  }
 }
 
 .positive-value {
