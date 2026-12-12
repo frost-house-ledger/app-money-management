@@ -60,6 +60,11 @@ function HistoryDetails({ row, before, after, t, selectedCurrency, exchangeRates
   const entryDate = current.entryDate || row.entryDate || row.targetDate;
   const category = current.categoryDisplay || current.categoryId || row.categoryDisplay || row.categoryId;
   const note = current.note || row.note;
+  const frequency = current.frequency === "annual" || current.frequency === "yearly"
+    ? t.frequencyAnnual
+    : current.frequency
+      ? t.frequencyMonthly
+      : "";
   const typeLabel = current.type === "income"
     ? t.typeIncome
     : current.type === "investment"
@@ -85,6 +90,9 @@ function HistoryDetails({ row, before, after, t, selectedCurrency, exchangeRates
         {typeLabel && <div><dt>{t.typeLabel}</dt><dd>{typeLabel}</dd></div>}
         {category && <div><dt>{t.categoryLabel}</dt><dd>{current.categoryIcon || row.categoryIcon || ""} {category}</dd></div>}
         {entryDate && <div><dt>{t.dateLabel || "Date"}</dt><dd>{entryDate}</dd></div>}
+        {current.startMonth && <div><dt>{t.recurringStartMonthLabel}</dt><dd>{current.startMonth}</dd></div>}
+        {current.endMonth && <div><dt>{t.recurringEndMonthLabel}</dt><dd>{current.endMonth}</dd></div>}
+        {frequency && <div><dt>{t.frequencyLabel}</dt><dd>{frequency}</dd></div>}
         {note && <div><dt>{t.noteLabel}</dt><dd>{note}</dd></div>}
       </dl>
     </div>
@@ -206,7 +214,7 @@ export default function HistoryPage({ historyRows, selectedCurrency, exchangeRat
                       <tr>
                         <td>
                           <strong>{date}</strong>
-                          <small className="history-time-cell">{time}</small>
+                          {time && <small className="history-time-cell">{time.replace(/Z$/, "")} UTC</small>}
                         </td>
                         <td className="history-item-cell">
                           <span className="history-summary-item">

@@ -11,6 +11,7 @@ const mockT = {
   historyAmountColumn: 'Amount',
   historyActionColumn: 'Action',
   historySourceColumn: 'Source',
+  historyActionUpdate: 'Update',
   historyDetailsColumn: 'Details',
   historyManageColumn: 'Manage',
   historyDetailsButton: 'Details',
@@ -24,6 +25,11 @@ const mockT = {
   categoryLabel: 'Category',
   dateLabel: 'Entry date',
   noteLabel: 'Note',
+  frequencyLabel: 'Frequency',
+  frequencyMonthly: 'Monthly',
+  frequencyAnnual: 'Annual',
+  recurringStartMonthLabel: 'Start month',
+  recurringEndMonthLabel: 'End month',
 };
 
 jest.mock('../../../src/lib/api', () => ({
@@ -69,6 +75,7 @@ describe('HistoryPage', () => {
     expect(screen.getByRole('columnheader', { name: 'Amount' })).toBeInTheDocument();
     expect(screen.getByRole('cell', { name: 'Coffee' })).toBeInTheDocument();
     expect(screen.getByRole('cell', { name: '￥1,250' })).toBeInTheDocument();
+    expect(screen.getByText('12:30:00 UTC')).toBeInTheDocument();
     expect(screen.queryByText('With friends')).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Details' }));
@@ -76,5 +83,57 @@ describe('HistoryPage', () => {
     expect(within(details).getByText(/Food/)).toBeInTheDocument();
     expect(within(details).getByText('2026-12-10')).toBeInTheDocument();
     expect(within(details).getByText('With friends')).toBeInTheDocument();
+  });
+
+  it('shows updated records as an update with the current amount', () => {
+    render(
+      <HistoryPage
+        historyRows={[{
+          id: 2,
+          action: 'update',
+          source: 'monthly',
+          type: 'fee',
+          title: 'Rent',
+          amount: 150000,
+          entryDate: '2026-12-01',
+          categoryId: 'housing',
+          note: 'Updated rent',
+          payloadJson: JSON.stringify({
+            before: {
+              type: 'fee',
+              title: 'Rent',
+              amount: 140000,
+              categoryId: 'housing',
+              note: 'Old rent',
+              startMonth: '2026-01',
+              endMonth: '',
+              frequency: 'monthly',
+            },
+            after: {
+              type: 'fee',
+              title: 'Rent',
+              amount: 150000,
+              categoryId: 'housing',
+              note: 'Updated rent',
+              startMonth: '2026-01',
+              endMonth: '',
+              frequency: 'monthly',
+            },
+          }),
+          loggedAt: '2026-12-12T10:00:00',
+        }]}
+        selectedCurrency="JPY"
+        exchangeRates={{}}
+        t={mockT}
+      />
+    );
+
+    expect(screen.getByText('Update')).toBeInTheDocument();
+    expect(screen.getByRole('cell', { name: '￥140,000 ￥150,000' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Details' }));
+    const details = screen.getByRole('row', { name: /Old rent/ });
+    expect(within(details).getByText(/Old rent/)).toBeInTheDocument();
+    expect(within(details).getAllByText(/Updated rent/)).toHaveLength(2);
+    expect(within(details).getByText('Monthly')).toBeInTheDocument();
   });
 });

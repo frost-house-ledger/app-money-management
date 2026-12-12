@@ -66,47 +66,54 @@
   margin-left: auto;
 }
 
+.app-table.history-table {
+  table-layout: auto;
+  min-width: 720px;
+}
+
 .history-table th:nth-child(1),
 .history-table td:nth-child(1) {
-  width: 140px;
+  width: 132px;
   text-align: left;
   white-space: nowrap;
 }
 
 .app-table.history-table th:nth-child(2),
 .app-table.history-table td:nth-child(2) {
-  width: 28%;
+  width: auto;
   text-align: left;
 }
 
 .history-table th:nth-child(3),
 .history-table td:nth-child(3) {
-  width: 140px;
+  width: 125px;
   text-align: right;
   white-space: nowrap;
 }
 
 .history-table th:nth-child(4),
 .history-table td:nth-child(4) {
-  width: 82px;
+  width: 78px;
   text-align: left;
 }
 
 .history-table th:nth-child(5),
 .history-table td:nth-child(5) {
-  width: 72px;
+  width: 78px;
+  min-width: 78px;
   text-align: left;
+  white-space: nowrap;
 }
 
 .history-table th:nth-child(6),
 .history-table td:nth-child(6) {
-  width: 100px;
+  width: 90px;
   text-align: left;
 }
 
 .history-table th:nth-child(7),
 .history-table td:nth-child(7) {
-  width: 120px;
+  width: 110px;
   text-align: left;
   white-space: nowrap;
 }

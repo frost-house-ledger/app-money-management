@@ -74,6 +74,7 @@ async function getDb() {
         target_date TEXT NOT NULL,
         category_id TEXT,
         note TEXT,
+        payload_json TEXT,
         logged_at TEXT NOT NULL DEFAULT (datetime('now'))
       )`,
       `CREATE TABLE IF NOT EXISTS category_targets (
@@ -86,6 +87,14 @@ async function getDb() {
     ];
     for (const statement of schemaStatements) {
       await _db.execute(statement);
+    }
+    try {
+      await _db.execute("ALTER TABLE input_logs ADD COLUMN payload_json TEXT");
+    } catch (error) {
+      if (!String(error?.message || error).toLowerCase().includes("duplicate column")) {
+        logError("getDb - ALTER TABLE input_logs payload_json", error);
+        throw error;
+      }
     }
     return _db;
   }
@@ -122,6 +131,7 @@ async function getDb() {
       target_date TEXT NOT NULL,
       category_id TEXT,
       note TEXT,
+      payload_json TEXT,
       logged_at TEXT NOT NULL DEFAULT (datetime('now'))
     );
     CREATE TABLE IF NOT EXISTS category_targets (
@@ -135,6 +145,14 @@ async function getDb() {
   await _db.execute("ALTER TABLE daily_entries ADD COLUMN sync_id TEXT;", false).catch((err) => {
     logError("getDb - ALTER TABLE add sync_id", err);
   });
+  try {
+    await _db.execute("ALTER TABLE input_logs ADD COLUMN payload_json TEXT");
+  } catch (error) {
+    if (!String(error?.message || error).toLowerCase().includes("duplicate column")) {
+      logError("getDb - ALTER TABLE input_logs payload_json", error);
+      throw error;
+    }
+  }
   await _db.execute("ALTER TABLE daily_entries ADD COLUMN updated_at TEXT NOT NULL DEFAULT (datetime('now'));", false).catch((err) => {
     logError("getDb - ALTER TABLE add updated_at", err);
   });
@@ -352,7 +370,7 @@ async function exportLocalSyncData() {
   );
   const logRes = await db.query(
     `SELECT id, source, action, type, title, amount, target_date AS targetDate,
-            category_id AS categoryId, note, logged_at AS loggedAt
+            category_id AS categoryId, note, payload_json AS payloadJson, logged_at AS loggedAt
      FROM input_logs
      ORDER BY id ASC`
   );
@@ -369,7 +387,6 @@ async function exportLocalSyncData() {
     inputLogs: (logRes.values || []).map((row) => ({
       ...row,
       category: row.type === "fee" ? String(row.categoryId || "other") : null,
-      payloadJson: null
     }))
   };
 }
@@ -413,8 +430,8 @@ async function importLocalSyncData(snapshot) {
   for (let i = 0; i < inputLogs.length; i++) {
     const row = inputLogs[i];
     await db.run(
-      `INSERT INTO input_logs(id, source, action, type, title, amount, target_date, category_id, note, logged_at)
-       VALUES (?,?,?,?,?,?,?,?,?,?)`,
+      `INSERT INTO input_logs(id, source, action, type, title, amount, target_date, category_id, note, payload_json, logged_at)
+       VALUES (?,?,?,?,?,?,?,?,?,?,?)`,
       [
         i + 1,
         row.source === "monthly" ? "monthly" : "daily",
@@ -425,6 +442,7 @@ async function importLocalSyncData(snapshot) {
         String(row.targetDate || todayISO()),
         row.type === "fee" ? String(row.categoryId || "other") : null,
         row.note ? String(row.note) : "",
+        row.payloadJson ? String(row.payloadJson) : null,
         row.loggedAt ? String(row.loggedAt) : new Date().toISOString()
       ]
     );
@@ -654,13 +672,41 @@ export function createAndroidApi() {
 
       async update(input) {
         const db = await getDb();
+        const existingResult = await db.query(
+          `SELECT type, title, amount, entry_date AS entryDate, category_id AS categoryId, note
+           FROM daily_entries WHERE id=?`,
+          [input.id]
+        );
+        const before = existingResult.values?.[0] || null;
         const type = input.type === "income" ? "income" : "fee";
         const categoryId = type === "fee" ? (input.categoryId || "other") : null;
-        await db.run(
+        const after = {
+          type,
+          title: String(input.title || "").trim(),
+          amount: Number(input.amount ?? 0),
+          entryDate: input.entryDate || todayISO(),
+          categoryId,
+          note: input.note || ""
+        };
+        const updateResult = await db.run(
            `UPDATE daily_entries SET type=?, title=?, amount=?, entry_date=?, category_id=?, note=?, updated_at=? WHERE id=?`,
-          [type, String(input.title || "").trim(), Number(input.amount ?? 0),
-            input.entryDate || todayISO(), categoryId, input.note || "", nowIso(), input.id]
+          [after.type, after.title, after.amount, after.entryDate, after.categoryId, after.note, nowIso(), input.id]
         );
+        if (before && Number(updateResult.changes?.changes || 0) > 0) {
+          await db.run(
+            `INSERT INTO input_logs(source, action, type, title, amount, target_date, category_id, note, payload_json)
+             VALUES ('daily','update',?,?,?,?,?,?,?)`,
+            [
+              after.type,
+              after.title,
+              after.amount,
+              after.entryDate,
+              after.categoryId,
+              after.note,
+              JSON.stringify({ before, after })
+            ]
+          );
+        }
         return { id: input.id };
       },
 
@@ -1028,6 +1074,7 @@ export function createAndroidApi() {
         const items = readRecurring();
         const idx = items.findIndex((r) => r.id === input.id);
         if (idx === -1) throw new Error("Recurring item not found");
+        const before = { ...items[idx] };
         const frequency = String(input.frequency || "monthly").trim().toLowerCase() === "annual" ? "annual" : "monthly";
         items[idx] = {
           ...items[idx],
@@ -1043,7 +1090,22 @@ export function createAndroidApi() {
           updatedAt: nowIso()
         };
         writeRecurring(items);
-        return items[idx];
+        const updatedItem = items[idx];
+        const db = await getDb();
+        await db.run(
+          `INSERT INTO input_logs(source, action, type, title, amount, target_date, category_id, note, payload_json)
+           VALUES ('monthly','update',?,?,?,?,?,?,?)`,
+          [
+            updatedItem.type === "income" ? "income" : "fee",
+            updatedItem.title,
+            Number(updatedItem.amount || 0),
+            `${updatedItem.startMonth}-01`,
+            updatedItem.type === "fee" ? updatedItem.categoryId || "other" : null,
+            updatedItem.note || "",
+            JSON.stringify({ before, after: updatedItem })
+          ]
+        );
+        return updatedItem;
       },
       async delete({ id }) {
         const items = readRecurring();
@@ -1063,7 +1125,7 @@ export function createAndroidApi() {
         const db = await getDb();
         const res = await db.query(
           `SELECT id, source, action, type, title, amount, target_date AS entryDate,
-                  category_id AS categoryId, note, logged_at AS loggedAt
+                  category_id AS categoryId, note, payload_json AS payloadJson, logged_at AS loggedAt
            FROM input_logs ORDER BY logged_at DESC, id DESC LIMIT ?`,
           [limit]
         );

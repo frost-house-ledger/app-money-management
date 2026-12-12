@@ -62,7 +62,7 @@ HouseLedger は tauri と React で作られた、軽量でプライバシー重
 
 #### 入力履歴
 
-追加・更新・削除の差分を時系列で確認できます。
+金額を独立列にした表で履歴を確認できます。「詳細」を開くと、カテゴリ・日付・メモや更新前後の内容を確認できます。
 
 <img src="docs/jp/screenshots/history-demo.png" alt="入力履歴画面" width="900" />
 

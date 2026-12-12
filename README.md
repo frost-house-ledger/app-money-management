@@ -96,7 +96,7 @@ Set expected monthly amounts by category, then compare actual and expected expen
 
 #### Input history
 
-Review added, updated, and deleted values in a timeline.
+Review changes in a compact table with amounts in a separate column. Open **Details** to inspect categories, dates, notes, and before/after values.
 
 <img src="docs/en/screenshots/history-demo-en.png" alt="Input history screen" width="900" />
 
