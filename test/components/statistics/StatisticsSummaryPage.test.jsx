@@ -8,6 +8,12 @@ const mockRecurringList = jest.fn();
 const mockT = {
   actionRetry: 'Retry', errorLoadFailed: 'Failed to load statistics.', loadingLabel: 'Loading...',
   monthLabel: 'Month', summaryIncome: 'Income', summaryFee: 'Expense', summaryBalance: 'Balance',
+  monthShortLabel: 'Month', actualIncomeTableLabel: 'Act. income', actualExpenseTableLabel: 'Act. expense',
+  expectedExpenseTableLabel: 'Est. expense', cumulativeTableLabel: 'Cum.',
+  expectedExpenseSourceHelp: 'Expected expenses are based on Analysis tab estimates.',
+  actualIncomeLabel: 'Actual income', actualExpenseLabel: 'Actual expenses',
+  expectedExpenseLabel: 'Expected expenses', actualBalanceLabel: 'Actual balance',
+  expectedBalanceLabel: 'Expected balance',
   monthComparisonLabel: 'Change', cumulativeLabel: 'Cumulative', saveLabel: 'Save balance',
   savingsSimButtonLabel: 'Simulation',
   monthlyCashFlowCalendarTitle: 'Monthly cash flow',
@@ -56,6 +62,42 @@ describe('StatisticsSummaryPage', () => {
     render(<StatisticsSummaryPage selectedMonth="2023-04" selectedCurrency="JPY" exchangeRates={{}} t={mockT} />);
     await waitFor(() => expect(mockRange).toHaveBeenCalledWith({ fromMonth: '2023-01', toMonth: '2023-12' }));
     expect(await screen.findByRole('heading', { name: 'Monthly cash flow' })).toBeInTheDocument();
+  });
+
+  it('uses concise labels for the monthly summary table headers', async () => {
+    mockRange.mockResolvedValue([{ month: '2023-04', income: 100, fee: 25, balance: 75 }]);
+    render(<StatisticsSummaryPage selectedMonth="2023-04" selectedCurrency="JPY" exchangeRates={{}} t={mockT} />);
+
+    expect(await screen.findByRole('columnheader', { name: 'Act. income' })).toBeInTheDocument();
+    expect(screen.getByRole('columnheader', { name: 'Act. expense' })).toBeInTheDocument();
+    expect(screen.getByRole('columnheader', { name: 'Est. expense' })).toBeInTheDocument();
+    expect(screen.queryByRole('columnheader', { name: 'Act. balance' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('columnheader', { name: 'Est. balance' })).not.toBeInTheDocument();
+    expect(screen.getByRole('columnheader', { name: 'Cum.' })).toBeInTheDocument();
+    expect(screen.getAllByRole('columnheader')).toHaveLength(5);
+    expect(await screen.findByText('Expected expenses are based on Analysis tab estimates.')).toBeInTheDocument();
+  });
+
+  it('shows actual and expected monthly values separately', async () => {
+    localStorage.setItem('categoryTargets:2023-04', JSON.stringify({ housing: 7000 }));
+    mockRange.mockResolvedValue([{ month: '2023-04', income: 10000, fee: 5000, balance: 5000 }]);
+    mockRecurringList.mockResolvedValue([
+      { id: 'salary', type: 'income', amount: 200000, startMonth: '2023-01', frequency: 'monthly' },
+    ]);
+    mockEntryList.mockImplementation(({ month }) => Promise.resolve(
+      month === '2023-04'
+        ? [
+            { entryDate: '2023-04-03', type: 'income', amount: 10000 },
+            { entryDate: '2023-04-04', type: 'fee', amount: 4000 },
+          ]
+        : []
+    ));
+
+    render(<StatisticsSummaryPage selectedMonth="2023-04" selectedCurrency="JPY" exchangeRates={{}} t={mockT} />);
+
+    expect(await screen.findByText('￥210,000')).toBeInTheDocument();
+    expect(screen.getByText('￥4,000')).toBeInTheDocument();
+    expect(screen.getByText('￥7,000')).toBeInTheDocument();
   });
 
   it('shows an error and retries after a failed request', async () => {

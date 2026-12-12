@@ -76,7 +76,21 @@ export const TRANSLATIONS = {
   amountLabel: { jp: "金額", en: "Amount", de: "Betrag", es: "Cantidad", pt: "Quantia", it: "Importo", fr: "Montant", ru: "Сумма", tw: "金額", ko: "금액", ar: "المبلغ" },
   percentageLabel: { jp: "パーセンテージ", en: "Percentage", de: "Prozentsatz", es: "Porcentaje", pt: "Percentagem", it: "Percentuale", fr: "Pourcentage", ru: "Процент", tw: "百分比", ko: "백분율", ar: "النسبة المئوية" },
   householdShareLabel: { jp: "家計比率", en: "Household share", de: "Haushaltsanteil", es: "Parte del hogar", pt: "Parcela doméstica", it: "Quota familiare", fr: "Part du ménage", ru: "Доля расходов", tw: "家庭比例", ko: "가계 비율", ar: "حصة المنزل" },
-  targetAmountLabel: { jp: "目標額", en: "Target amount", de: "Zielbetrag", es: "Cantidad objetivo", pt: "Valor alvo", it: "Importo target", fr: "Montant cible", ru: "Целевая сумма", tw: "目標金額", ko: "목표 금액", ar: "المبلغ المستهدف" },
+  targetAmountLabel: { jp: "見込み月額", en: "Expected monthly amount", de: "Erwarteter Monatsbetrag", es: "Importe mensual previsto", pt: "Valor mensal previsto", it: "Importo mensile previsto", fr: "Montant mensuel prévu", ru: "Ожидаемая сумма за месяц", tw: "預估月額", ko: "예상 월 금액", ar: "المبلغ الشهري المتوقع" },
+  actualAmountLabel: { jp: "支払額", en: "Amount paid", de: "Gezahlter Betrag", es: "Importe pagado", pt: "Valor pago", it: "Importo pagato", fr: "Montant payé", ru: "Оплаченная сумма", tw: "已付金額", ko: "지불 금액", ar: "المبلغ المدفوع" },
+  actualSeriesLabel: { jp: "実績", en: "Actual", de: "Tatsächlich", es: "Real", pt: "Real", it: "Effettivo", fr: "Réel", ru: "Фактический", tw: "實際", ko: "실제", ar: "فعلي" },
+  actualIncomeLabel: { jp: "実績収入", en: "Actual income", de: "Tatsächliche Einnahmen", es: "Ingresos reales", pt: "Renda real", it: "Entrate effettive", fr: "Revenus réels", ru: "Фактический доход", tw: "實際收入", ko: "실제 수입", ar: "الدخل الفعلي" },
+  actualExpenseLabel: { jp: "実績支出", en: "Actual expenses", de: "Tatsächliche Ausgaben", es: "Gastos reales", pt: "Despesas reais", it: "Spese effettive", fr: "Dépenses réelles", ru: "Фактические расходы", tw: "實際支出", ko: "실제 지출", ar: "المصروفات الفعلية" },
+  expectedExpenseLabel: { jp: "見込み支出", en: "Expected expenses", de: "Erwartete Ausgaben", es: "Gastos previstos", pt: "Despesas previstas", it: "Spese previste", fr: "Dépenses prévues", ru: "Ожидаемые расходы", tw: "預估支出", ko: "예상 지출", ar: "المصروفات المتوقعة" },
+  expectedExpenseSourceHelp: { jp: "見込支出は、分析タブで設定したカテゴリ別の見込み月額を合算した金額です。", en: "Expected expenses are the sum of category estimates set in the Analysis tab.", de: "Die erwarteten Ausgaben entsprechen der Summe der im Tab „Analyse“ festgelegten Kategorieschätzungen.", es: "Los gastos previstos son la suma de las estimaciones por categoría configuradas en la pestaña Análisis.", pt: "As despesas previstas são a soma das estimativas por categoria definidas na guia Análise.", it: "Le spese previste sono la somma delle stime per categoria impostate nella scheda Analisi.", fr: "Les dépenses prévues correspondent à la somme des estimations par catégorie définies dans l’onglet Analyse.", ru: "Ожидаемые расходы — это сумма оценок по категориям, заданных на вкладке «Анализ».", tw: "預估支出為分析分頁中各分類預估月額的合計。", ko: "예상 지출은 분석 탭에서 설정한 카테고리별 예상 금액의 합계입니다.", ar: "المصروفات المتوقعة هي مجموع التقديرات حسب الفئة المحددة في تبويب التحليل." },
+  actualIncomeTableLabel: { jp: "実収入", en: "Act. income", de: "Ist-Einnahmen", es: "Ing. reales", pt: "Rec. reais", it: "Entr. reali", fr: "Rev. réels", ru: "Факт. доход", tw: "實際收入", ko: "실제 수입", ar: "دخل فعلي" },
+  monthShortLabel: { jp: "月", en: "Month", de: "Monat", es: "Mes", pt: "Mês", it: "Mese", fr: "Mois", ru: "Месяц", tw: "月", ko: "월", ar: "شهر" },
+  actualExpenseTableLabel: { jp: "実支出", en: "Act. expense", de: "Ist-Ausgaben", es: "Gast. reales", pt: "Desp. reais", it: "Spese reali", fr: "Dép. réelles", ru: "Факт. расходы", tw: "實際支出", ko: "실제 지출", ar: "مصروف فعلي" },
+  expectedExpenseTableLabel: { jp: "見込支出", en: "Est. expense", de: "Erw. Ausgaben", es: "Gast. prev.", pt: "Desp. prev.", it: "Spese prev.", fr: "Dép. prévues", ru: "Ожид. расходы", tw: "預估支出", ko: "예상 지출", ar: "مصروف متوقع" },
+  cumulativeTableLabel: { jp: "累計", en: "Cum.", de: "Kumul.", es: "Acum.", pt: "Acum.", it: "Cum.", fr: "Cumul.", ru: "Итого", tw: "累計", ko: "누적", ar: "تراكمي" },
+  actualExpectedTrendTitle: { jp: "カテゴリ別の実績・見込み推移", en: "Category trends: actual vs. expected", de: "Kategorieverlauf: tatsächlich und erwartet", es: "Tendencias por categoría: reales y previstas", pt: "Tendências por categoria: reais e previstas", it: "Andamento per categoria: effettivo e previsto", fr: "Tendances par catégorie : réel et prévu", ru: "Динамика по категориям: фактическая и ожидаемая", tw: "分類趨勢：實際與預估", ko: "카테고리별 실제 및 예상 추이", ar: "الاتجاه حسب الفئة: الفعلي والمتوقع" },
+  analysisCategoryFilterLabel: { jp: "表示するカテゴリ", en: "Categories to display", de: "Anzuzeigende Kategorien", es: "Categorías para mostrar", pt: "Categorias a exibir", it: "Categorie da visualizzare", fr: "Catégories à afficher", ru: "Отображаемые категории", tw: "要顯示的分類", ko: "표시할 카테고리", ar: "الفئات المعروضة" },
+  analysisNoCategorySelectedLabel: { jp: "カテゴリを選ぶと推移を表示します。", en: "Select a category to show its trend.", de: "Wählen Sie eine Kategorie, um ihren Verlauf anzuzeigen.", es: "Seleccione una categoría para ver su tendencia.", pt: "Selecione uma categoria para ver sua tendência.", it: "Seleziona una categoria per visualizzarne l'andamento.", fr: "Sélectionnez une catégorie pour afficher son évolution.", ru: "Выберите категорию, чтобы увидеть динамику.", tw: "選取分類以檢視趨勢。", ko: "추이를 보려면 카테고리를 선택하세요.", ar: "اختر فئة لعرض اتجاهها." },
 
   dailyCategoryLabel: { jp: "dailyカテゴリ", en: "Daily category", de: "Tageskategorie", es: "Categoría diaria", pt: "Categoria diária", it: "Categoria giornaliera", fr: "Catégorie quotidienne", ru: "Ежедневная категория", tw: "每日分類", ko: "일일 카테고리", ar: "الفئة اليومية" },
   allCategories: { jp: "all categories", en: "all categories", de: "alle Kategorien", es: "todas las categorías", pt: "todas as categorias", it: "tutte le categorie", fr: "toutes les catégories", ru: "все категории", tw: "所有分類", ko: "모든 카테고리", ar: "جميع الفئات" },
@@ -242,9 +256,13 @@ export const TRANSLATIONS = {
   historySourceDaily: { jp: "日次", en: "daily", de: "taeglich", es: "diario", pt: "diário", it: "giornaliero", fr: "quotidien", ru: "ежедневно", tw: "日次", ko: "일일", ar: "يومي" },
   historyDateColumn: { jp: "日付", en: "Date" },
   historyItemColumn: { jp: "項目", en: "Item" },
+  historyAmountColumn: { jp: "金額", en: "Amount" },
   historyActionColumn: { jp: "操作", en: "Action" },
   historySourceColumn: { jp: "種別", en: "Source" },
+  historyDetailsColumn: { jp: "詳細", en: "Details" },
   historyManageColumn: { jp: "管理", en: "Manage" },
+  historyDetailsButton: { jp: "詳細", en: "Details" },
+  historyHideDetailsButton: { jp: "閉じる", en: "Hide" },
   historyActionAdd: { jp: "追加", en: "add", de: "hinzugefuegt", es: "agregado", pt: "adicionado", it: "aggiunto", fr: "ajouté", ru: "добавлено", tw: "新增", ko: "추가", ar: "أُضيف" },
   historyActionUpdate: { jp: "更新", en: "update", de: "aktualisiert", es: "actualizado", pt: "atualizado", it: "aggiornato", fr: "mis à jour", ru: "обновлено", tw: "更新", ko: "업데이트", ar: "تم التحديث" },
   historyActionDelete: { jp: "削除", en: "delete", de: "geloescht", es: "eliminado", pt: "excluído", it: "eliminato", fr: "supprimé", ru: "удалено", tw: "刪除", ko: "삭제", ar: "تم الحذف" },
@@ -438,19 +456,20 @@ export const TRANSLATIONS = {
   // -------------------------
   categoryAnalysisTitle: { jp: "カテゴリ別分析", en: "Category analysis", de: "Kategorieanalyse", es: "Análisis por categoría", pt: "Análise por categoria", it: "Analisi per categoria", fr: "Analyse par catégorie", ru: "Анализ по категориям", tw: "分類分析", ko: "카테고리 분석", ar: "تحليل الفئات" },
   categoryAnalysisSubtext: {
-    jp: "カテゴリ別の支出割合と推移を確認できます。また、カテゴリごとに月間目標を設定できます。",
-    en: "View spending ratios and trends by category. You can also set monthly targets for each category.",
-    de: "Ausgabenanteile und Trends nach Kategorien anzeigen. Sie können auch monatliche Ziele für jede Kategorie festlegen.",
-    es: "Vea las proporciones y tendencias de gasto por categoría. También puede establecer objetivos mensuales por categoría.",
-    pt: "Ver proporções e tendências de gastos por categoria. Você também pode definir metas mensais por categoria.",
-    it: "Visualizza proporzioni e tendenze di spesa per categoria. Puoi anche impostare obiettivi mensili per ogni categoria.",
-    fr: "Affichez les proportions et les tendances de dépenses par catégorie. Vous pouvez également définir des objectifs mensuels pour chaque catégorie.",
-    ru: "Просмотр пропорций расходов и тенденций по категориям. Вы также можете установить месячные цели для каждой категории.",
-    tw: "檢視各分類的支出比例與趨勢。您也可以為每個分類設定每月目標。",
-    ko: "카테고리별 지출 비율과 추세를 확인하세요. 각 카테고리별로 월간 목표를 설정할 수도 있습니다.",
-    ar: "عرض نسب الإنفاق والاتجاهات حسب الفئة. يمكنك أيضًا تعيين أهداف شهرية لكل فئة."
+    jp: "カテゴリごとの実績支出と見込み月額を比較できます。月ごとの見込み額も年間グラフで確認できます。",
+    en: "Compare actual and expected expenses by category, and review monthly estimates in the annual chart.",
+    de: "Vergleichen Sie tatsächliche und erwartete Ausgaben nach Kategorie und sehen Sie monatliche Schätzungen im Jahresdiagramm.",
+    es: "Compare los gastos reales y previstos por categoría y consulte las estimaciones mensuales en el gráfico anual.",
+    pt: "Compare despesas reais e previstas por categoria e consulte as estimativas mensais no gráfico anual.",
+    it: "Confronta le spese effettive e previste per categoria e consulta le stime mensili nel grafico annuale.",
+    fr: "Comparez les dépenses réelles et prévues par catégorie et consultez les estimations mensuelles dans le graphique annuel.",
+    ru: "Сравнивайте фактические и ожидаемые расходы по категориям и просматривайте месячные оценки на годовом графике.",
+    tw: "比較各分類的實際與預估支出，並在年度圖表中查看每月預估。",
+    ko: "카테고리별 실제 지출과 예상 지출을 비교하고 연간 차트에서 월별 예상액을 확인할 수 있습니다.",
+    ar: "قارن المصروفات الفعلية والمتوقعة حسب الفئة وراجع التقديرات الشهرية في الرسم السنوي."
   },
-  categoryRatioChartTitle: { jp: "カテゴリ割合", en: "Category ratio", de: "Kategorieanteil", es: "Proporción por categoría", pt: "Proporção por categoria", it: "Rapporto per categoria", fr: "Répartition par catégorie", ru: "Доля по категориям", tw: "分類比例", ko: "카테고리 비율", ar: "نسبة الفئة" },
+  categoryRatioChartTitle: { jp: "月別カテゴリ別の支払割合", en: "Monthly category payment share", de: "Monatlicher Zahlungsanteil nach Kategorie", es: "Proporción mensual de pagos por categoría", pt: "Proporção mensal de pagamentos por categoria", it: "Quota mensile dei pagamenti per categoria", fr: "Part mensuelle des paiements par catégorie", ru: "Ежемесячная доля платежей по категориям", tw: "每月分類付款比例", ko: "월별 카테고리 지불 비율", ar: "نسبة المدفوعات الشهرية حسب الفئة" },
+  noCategoryPaymentsLabel: { jp: "この月の支払データはありません。", en: "No payment data for this month.", de: "Für diesen Monat liegen keine Zahlungsdaten vor.", es: "No hay datos de pagos para este mes.", pt: "Não há dados de pagamento para este mês.", it: "Nessun dato di pagamento per questo mese.", fr: "Aucune donnée de paiement pour ce mois.", ru: "За этот месяц нет данных о платежах.", tw: "本月沒有付款資料。", ko: "이번 달 결제 데이터가 없습니다.", ar: "لا توجد بيانات دفع لهذا الشهر." },
   categoryTrendChartTitle: { jp: "カテゴリ推移", en: "Category trend", de: "Kategorietrend", es: "Tendencia por categoría", pt: "Tendência por categoria", it: "Trend per categoria", fr: "Tendance par catégorie", ru: "Тенденция по категориям", tw: "分類趨勢", ko: "카테고리 추세", ar: "اتجاه الفئة" },
   monthlyTargetLabel: { jp: "月間目標", en: "Monthly target", de: "Monatliches Ziel", es: "Objetivo mensual", pt: "Meta mensal", it: "Obiettivo mensile", fr: "Objectif mensuel", ru: "Ежемесячная цель", tw: "月目標", ko: "월간 목표", ar: "الهدف الشهري" },
   budgetUsageLabel: { jp: "予算消化率", en: "Budget usage", de: "Budgetverbrauch", es: "Uso del presupuesto", pt: "Uso do orçamento", it: "Utilizzo del budget", fr: "Utilisation du budget", ru: "Использование бюджета", tw: "預算使用率", ko: "예산 사용률", ar: "استخدام الميزانية" },
@@ -488,21 +507,24 @@ export const TRANSLATIONS = {
     ko: "현재 저축액과 예상 월간 수입/지출을 입력하여 향후 저축을 예측하세요.",
     ar: "أدخل مدخراتك الحالية والدخل/المصروف الشهري المتوقع لتوقع المدخرات المستقبلية."
   },
+  savingsSimBaselineTitle: { jp: "基本シナリオ", en: "Starting scenario", de: "Ausgangsszenario", es: "Escenario inicial", pt: "Cenário inicial", it: "Scenario iniziale", fr: "Scénario de départ", ru: "Исходный сценарий", tw: "基本情境", ko: "기본 시나리오", ar: "السيناريو الأساسي" },
+  savingsSimBaselineHelp: { jp: "現在の貯金額と、毎月の収入・支出見込みを設定します。", en: "Set your starting savings and expected monthly income and expenses.", de: "Legen Sie Ihre Ersparnisse sowie die erwarteten monatlichen Einnahmen und Ausgaben fest.", es: "Define tus ahorros iniciales y los ingresos y gastos mensuales previstos.", pt: "Defina sua poupança inicial e as receitas e despesas mensais esperadas.", it: "Imposta i risparmi iniziali e le entrate e spese mensili previste.", fr: "Définissez votre épargne de départ ainsi que vos revenus et dépenses mensuels prévus.", ru: "Укажите начальные сбережения и ожидаемые ежемесячные доходы и расходы.", tw: "設定目前存款與每月預估收入、支出。", ko: "현재 저축액과 예상 월 수입 및 지출을 설정합니다.", ar: "حدد مدخراتك الحالية والدخل والمصروفات الشهرية المتوقعة." },
+  savingsSimPerMonth: { jp: "／月", en: "per month", de: "pro Monat", es: "al mes", pt: "por mês", it: "al mese", fr: "par mois", ru: "в месяц", tw: "／月", ko: "／월", ar: "شهريًا" },
   savingsSimCurrentLabel: { jp: "現在の貯金額", en: "Current savings", de: "Aktuelle Ersparnisse", es: "Ahorros actuales", pt: "Poupanças atuais", it: "Risparmi attuali", fr: "Économies actuelles", ru: "Текущие сбережения", tw: "目前存款", ko: "현재 저축", ar: "المدخرات الحالية" },
   savingsSimIncomeLabel: { jp: "月間収入見込み", en: "Expected monthly income", de: "Erwartetes monatl. Einkommen", es: "Ingresos mensuales esperados", pt: "Renda mensal esperada", it: "Reddito mensile previsto", fr: "Revenu mensuel attendu", ru: "Ожидаемый месячный доход", tw: "預期月收入", ko: "예상 월 수입", ar: "دخل شهري متوقع" },
-  savingsSimIncomeChangesLabel: { jp: "収入変更ポイント", en: "Income changes", de: "Einkommensaenderungen", es: "Cambios de ingresos", pt: "Mudanças de renda", it: "Variazioni di reddito", fr: "Changements de revenu", ru: "Изменения дохода", tw: "收入變更點", ko: "수입 변경 포인트", ar: "تغييرات الدخل" },
+  savingsSimIncomeChangesLabel: { jp: "収入・支出の変更", en: "Income and expense changes", de: "Änderungen bei Einnahmen und Ausgaben", es: "Cambios de ingresos y gastos", pt: "Alterações de renda e despesas", it: "Variazioni di entrate e spese", fr: "Changements de revenus et dépenses", ru: "Изменения доходов и расходов", tw: "收入與支出變更", ko: "수입 및 지출 변경", ar: "تغييرات الدخل والمصروفات" },
   savingsSimIncomeChangesHelp: {
-    jp: "必要なら、途中で変わる給料を何件でも追加できます。",
-    en: "Add as many salary changes as needed for later months.",
-    de: "Fuegen Sie bei Bedarf beliebig viele spaetere Einkommensaenderungen hinzu.",
-    es: "Agregue tantos cambios de salario como sea necesario para meses posteriores.",
-    pt: "Adicione quantas alterações salariais forem necessárias para meses futuros.",
-    it: "Aggiungi tutte le variazioni di stipendio necessarie per i mesi successivi.",
-    fr: "Ajoutez autant de changements de salaire que nécessaire pour les mois suivants.",
-    ru: "Добавляйте столько изменений зарплаты, сколько необходимо, для последующих месяцев.",
-    tw: "如有需要，可為之後的月份新增多筆薪資變更記錄。",
-    ko: "필요한 경우 이후 달의 급여 변동을 여러 번 추가할 수 있습니다.",
-    ar: "أضف عددًا من تغييرات الراتب حسب الحاجة للأشهر القادمة."
+    jp: "指定月以降の月収・月支出を変更できます。空欄の項目は直前の金額を引き継ぎます。",
+    en: "Set new monthly income and/or expenses from a chosen month. Leave a field blank to keep its previous value.",
+    de: "Legen Sie ab einem ausgewählten Monat neue Einnahmen und/oder Ausgaben fest. Leere Felder behalten den vorherigen Wert bei.",
+    es: "Define nuevos ingresos y/o gastos mensuales desde el mes elegido. Los campos vacíos mantienen el valor anterior.",
+    pt: "Defina novas receitas e/ou despesas mensais a partir do mês escolhido. Campos vazios mantêm o valor anterior.",
+    it: "Imposta nuove entrate e/o spese mensili dal mese scelto. I campi vuoti mantengono il valore precedente.",
+    fr: "Définissez de nouveaux revenus et/ou dépenses mensuels à partir du mois choisi. Les champs vides conservent la valeur précédente.",
+    ru: "Задайте новые ежемесячные доходы и/или расходы с выбранного месяца. Пустые поля сохраняют предыдущее значение.",
+    tw: "可設定從指定月份起的新月收入及／或支出。空白欄位會沿用先前金額。",
+    ko: "선택한 달부터 적용할 월 수입 및/또는 지출을 설정합니다. 빈 칸은 이전 금액을 유지합니다.",
+    ar: "حدد دخلًا و/أو مصروفات شهرية جديدة ابتداءً من شهر معين. الحقول الفارغة تحتفظ بالقيمة السابقة."
   },
   savingsSimIncomeChangeAfterLabel: {
     jp: "変更 {index}: 何月から",
@@ -550,6 +572,8 @@ export const TRANSLATIONS = {
   savingsSimMonthsLabel: { jp: "シミュレート期間（ヶ月）", en: "Simulation period (months)", de: "Simulationszeitraum (Monate)", es: "Periodo de simulación (meses)", pt: "Período de simulação (meses)", it: "Periodo di simulazione (mesi)", fr: "Période de simulation (mois)", ru: "Период моделирования (месяцы)", tw: "模擬期間（個月）", ko: "시뮬레이션 기간(개월)", ar: "فترة المحاكاة (بالشهور)" },
   savingsSimAutoFill: { jp: "実績平均で自動入力", en: "Fill from actual avg", de: "Aus Ist-Daten befüllen", es: "Rellenar desde el promedio real", pt: "Preencher a partir da média real", it: "Compila da media reale", fr: "Remplir à partir de la moyenne réelle", ru: "Заполнить по фактическому среднему", tw: "以實績平均自動填入", ko: "실제 평균으로 자동 입력", ar: "الملء من المتوسط الفعلي" },
   savingsSimColMonth: { jp: "月", en: "Month", de: "Monat", es: "Mes", pt: "Mês", it: "Mese", fr: "Mois", ru: "Месяц", tw: "月", ko: "월", ar: "الشهر" },
+  savingsSimColIncome: { jp: "収入", en: "Income", de: "Einnahmen", es: "Ingresos", pt: "Renda", it: "Entrate", fr: "Revenu", ru: "Доход", tw: "收入", ko: "수입", ar: "الدخل" },
+  savingsSimColExpense: { jp: "支出", en: "Expense", de: "Ausgaben", es: "Gastos", pt: "Despesas", it: "Spese", fr: "Dépenses", ru: "Расходы", tw: "支出", ko: "지출", ar: "المصروفات" },
   savingsSimColMonthly: { jp: "月次収支", en: "Monthly balance", de: "Monatlicher Saldo", es: "Balance mensual", pt: "Saldo mensal", it: "Saldo mensile", fr: "Solde mensuel", ru: "Ежемесячный баланс", tw: "月度收支", ko: "월간 잔액", ar: "الرصيد الشهري" },
   savingsSimColSavings: { jp: "貯金見込み", en: "Projected savings", de: "Prog. Ersparnisse", es: "Ahorros proyectados", pt: "Poupanças projetadas", it: "Risparmi previsti", fr: "Économies projetées", ru: "Прогнозируемые сбережения", tw: "預估存款", ko: "예상 저축", ar: "المدخرات المتوقعة" },
   savingsSimNoData: { jp: "条件を入力するとシミュレート結果が表示されます。", en: "Enter values above to see the projection.", de: "Werte eingeben, um die Prognose anzuzeigen.", es: "Ingrese valores arriba para ver la proyección.", pt: "Insira valores acima para ver a projeção.", it: "Inserisci i valori sopra per vedere la proiezione.", fr: "Saisissez les valeurs ci-dessus pour voir la projection.", ru: "Введите значения выше, чтобы увидеть прогноз.", tw: "輸入上方數值以查看模擬結果。", ko: "예측을 보려면 위에 값을 입력하세요.", ar: "أدخل القيم أعلاه لرؤية الإسقاط." },
@@ -641,17 +665,17 @@ export const TRANSLATIONS = {
     ar: "التواريخ المستقبلية غير مسموح بها."
   },
   targetAmountNote: {
-    jp: "※目標額を超過した項目は赤文字で表示されます。",
-    en: "※ Items that exceed the target amount are displayed in red.",
-    de: "※ Artikel, die den Zielbetrag überschreiten, werden rot angezeigt.",
-    es: "※ Los elementos que superan la cantidad objetivo se muestran en rojo.",
-    pt: "※ Itens que excedem o valor alvo são exibidos em vermelho.",
-    it: "※ Gli articoli che superano l'importo obiettivo vengono visualizzati in rosso.",
-    fr: "※ Les articles qui dépassent le montant cible s'affichent en rouge.",
-    ru: "※ Элементы, превышающие целевую сумму, отображаются красным цветом.",
-    tw: "※ 超過目標金額的項目會以紅色顯示。",
-    ko: "※ 목표 금액을 초과하는 항목은 빨간색으로 표시됩니다.",
-    ar: "※ يتم عرض العناصر التي تتجاوز المبلغ المستهدف بالأحمر."
+    jp: "※支払額が見込み月額を超えた場合、支払額を赤色で表示します。",
+    en: "※ Amounts paid above the expected monthly amount are shown in red.",
+    de: "※ Gezahlte Beträge über dem erwarteten Monatsbetrag werden rot angezeigt.",
+    es: "※ Los importes pagados que superen el importe mensual previsto se muestran en rojo.",
+    pt: "※ Valores pagos acima do valor mensal previsto são exibidos em vermelho.",
+    it: "※ Gli importi pagati superiori all'importo mensile previsto sono mostrati in rosso.",
+    fr: "※ Les montants payés supérieurs au montant mensuel prévu sont affichés en rouge.",
+    ru: "※ Оплаченные суммы выше ожидаемой месячной суммы отображаются красным.",
+    tw: "※ 已付金額超過預估月額時會以紅色顯示。",
+    ko: "※ 지불 금액이 예상 월 금액을 초과하면 빨간색으로 표시됩니다.",
+    ar: "※ تظهر المبالغ المدفوعة التي تتجاوز المبلغ الشهري المتوقع باللون الأحمر."
   },
   targetAmountSettingTitle: {
     jp: "目標額の設定",
@@ -667,29 +691,29 @@ export const TRANSLATIONS = {
     ar: "إعدادات المبلغ المستهدف"
   },
   targetAmountForMonthButton: {
-    jp: "この月の目標額を設定", en: "Set target for this month", de: "Ziel für diesen Monat festlegen", es: "Establecer objetivo para este mes", pt: "Definir meta para este mês", it: "Imposta obiettivo per questo mese", fr: "Définir l'objectif de ce mois", ru: "Установить цель на этот месяц", tw: "設定本月目標金額", ko: "이번 달 목표 금액 설정", ar: "تعيين الهدف لهذا الشهر"
+    jp: "この月の見込み額を入力", en: "Set expected amounts for this month", de: "Erwartete Beträge für diesen Monat festlegen", es: "Definir importes previstos para este mes", pt: "Definir valores previstos para este mês", it: "Imposta gli importi previsti per questo mese", fr: "Définir les montants prévus pour ce mois", ru: "Установить ожидаемые суммы на этот месяц", tw: "設定本月預估金額", ko: "이번 달 예상 금액 설정", ar: "تعيين المبالغ المتوقعة لهذا الشهر"
   },
   targetAmountEveryMonthButton: {
-    jp: "毎月の目標額を設定", en: "Set target for every month", de: "Ziel für jeden Monat festlegen", es: "Establecer objetivo para cada mes", pt: "Definir meta para todos os meses", it: "Imposta obiettivo per ogni mese", fr: "Définir l'objectif de chaque mois", ru: "Установить цель на каждый месяц", tw: "設定每月目標金額", ko: "매월 목표 금액 설정", ar: "تعيين الهدف لكل شهر"
+    jp: "毎月の見込み額を入力", en: "Set expected amounts for every month", de: "Erwartete Beträge für jeden Monat festlegen", es: "Definir importes previstos para cada mes", pt: "Definir valores previstos para todos os meses", it: "Imposta gli importi previsti per ogni mese", fr: "Définir les montants prévus pour chaque mois", ru: "Установить ожидаемые суммы на каждый месяц", tw: "設定每月預估金額", ko: "매월 예상 금액 설정", ar: "تعيين المبالغ المتوقعة لكل شهر"
   },
   targetAmountForMonthTitle: {
-    jp: "この月の目標額設定", en: "Target amount for this month", de: "Zielbetrag für diesen Monat", es: "Cantidad objetivo para este mes", pt: "Valor alvo para este mês", it: "Importo obiettivo per questo mese", fr: "Montant cible de ce mois", ru: "Целевая сумма на этот месяц", tw: "本月目標金額設定", ko: "이번 달 목표 금액 설정", ar: "المبلغ المستهدف لهذا الشهر"
+    jp: "この月の見込み額設定", en: "Expected amounts for this month", de: "Erwartete Beträge für diesen Monat", es: "Importes previstos para este mes", pt: "Valores previstos para este mês", it: "Importi previsti per questo mese", fr: "Montants prévus pour ce mois", ru: "Ожидаемые суммы на этот месяц", tw: "本月預估金額設定", ko: "이번 달 예상 금액 설정", ar: "المبالغ المتوقعة لهذا الشهر"
   },
   targetAmountEveryMonthTitle: {
-    jp: "毎月の目標額設定", en: "Target amount for every month", de: "Zielbetrag für jeden Monat", es: "Cantidad objetivo para cada mes", pt: "Valor alvo para todos os meses", it: "Importo obiettivo per ogni mese", fr: "Montant cible de chaque mois", ru: "Целевая сумма на каждый месяц", tw: "每月目標金額設定", ko: "매월 목표 금액 설정", ar: "المبلغ المستهدف لكل شهر"
+    jp: "毎月の見込み額設定", en: "Expected amounts for every month", de: "Erwartete Beträge für jeden Monat", es: "Importes previstos para cada mes", pt: "Valores previstos para todos os meses", it: "Importi previsti per ogni mese", fr: "Montants prévus pour chaque mois", ru: "Ожидаемые суммы на каждый месяц", tw: "每月預估金額設定", ko: "매월 예상 금액 설정", ar: "المبالغ المتوقعة لكل شهر"
   },
   setTargetAmountButton: {
-    jp: "目標額を設定",
-    en: "Set Target Amount",
-    de: "Zielbetrag festlegen",
-    es: "Establecer cantidad objetivo",
-    pt: "Definir valor alvo",
-    it: "Imposta importo obiettivo",
-    fr: "Définir le montant cible",
-    ru: "Установить целевую сумму",
-    tw: "設定目標金額",
-    ko: "목표 금액 설정",
-    ar: "تعيين المبلغ المستهدف"
+    jp: "見込み額を保存",
+    en: "Save expected amounts",
+    de: "Erwartete Beträge speichern",
+    es: "Guardar importes previstos",
+    pt: "Salvar valores previstos",
+    it: "Salva importi previsti",
+    fr: "Enregistrer les montants prévus",
+    ru: "Сохранить ожидаемые суммы",
+    tw: "儲存預估金額",
+    ko: "예상 금액 저장",
+    ar: "حفظ المبالغ المتوقعة"
   },
   targetAmountExceededNote: {
     jp: "※目標額を超過した項目は赤文字で表示されます。",

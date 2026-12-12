@@ -17,19 +17,77 @@ function splitLoggedAt(loggedAt) {
   return { date, time };
 }
 
-function EntryLine({ data, selectedCurrency, exchangeRates, faded = false }) {
+function EntryLine({ data, selectedCurrency, exchangeRates, faded = false, showAmount = true }) {
   if (!data) return null;
   const cls = `history-entry-line${faded ? " history-entry-line--faded" : ""}`;
   return (
     <span className={cls}>
       {data.categoryIcon ? `${data.categoryIcon} ` : ""}
       <strong>{data.title}</strong>
-      {data.amount !== undefined && data.amount !== null && data.amount !== "" && (
+      {showAmount && data.amount !== undefined && data.amount !== null && data.amount !== "" && (
         <> {"·"} {formatCurrency(data.amount, selectedCurrency, exchangeRates)}</>
       )}
       {data.entryDate && <> {"·"} {data.entryDate}</>}
       {data.note ? ` · 📝 ${data.note}` : ""}
     </span>
+  );
+}
+
+function getHistoryAmount(row, before, after, selectedCurrency, exchangeRates) {
+  if (row.action === "import" || row.action === "export") return "—";
+  const beforeAmount = before?.amount;
+  const afterAmount = after?.amount;
+  if (
+    row.action === "update" &&
+    beforeAmount != null &&
+    afterAmount != null &&
+    Number(beforeAmount) !== Number(afterAmount)
+  ) {
+    return (
+      <>
+        {formatCurrency(beforeAmount, selectedCurrency, exchangeRates)}
+        <span className="history-amount-change-arrow" aria-hidden="true">→</span>
+        {formatCurrency(afterAmount, selectedCurrency, exchangeRates)}
+      </>
+    );
+  }
+  const amount = afterAmount ?? row.amount ?? beforeAmount;
+  return amount == null || amount === "" ? "—" : formatCurrency(amount, selectedCurrency, exchangeRates);
+}
+
+function HistoryDetails({ row, before, after, t, selectedCurrency, exchangeRates }) {
+  const current = after || before || row;
+  const entryDate = current.entryDate || row.entryDate || row.targetDate;
+  const category = current.categoryDisplay || current.categoryId || row.categoryDisplay || row.categoryId;
+  const note = current.note || row.note;
+  const typeLabel = current.type === "income"
+    ? t.typeIncome
+    : current.type === "investment"
+      ? t.typeInvestment
+      : current.type === "fee"
+        ? t.typeFee
+        : "";
+
+  if (row.action === "import" || row.action === "export") {
+    return <div className="history-details">{row.note || "—"}</div>;
+  }
+
+  return (
+    <div className="history-details">
+      {before && after && (
+        <div className="history-detail-change">
+          <EntryLine data={before} selectedCurrency={selectedCurrency} exchangeRates={exchangeRates} faded showAmount={false} />
+          <span className="history-arrow">→</span>
+          <EntryLine data={after} selectedCurrency={selectedCurrency} exchangeRates={exchangeRates} showAmount={false} />
+        </div>
+      )}
+      <dl>
+        {typeLabel && <div><dt>{t.typeLabel}</dt><dd>{typeLabel}</dd></div>}
+        {category && <div><dt>{t.categoryLabel}</dt><dd>{current.categoryIcon || row.categoryIcon || ""} {category}</dd></div>}
+        {entryDate && <div><dt>{t.dateLabel || "Date"}</dt><dd>{entryDate}</dd></div>}
+        {note && <div><dt>{t.noteLabel}</dt><dd>{note}</dd></div>}
+      </dl>
+    </div>
   );
 }
 
@@ -53,6 +111,7 @@ export default function HistoryPage({ historyRows, selectedCurrency, exchangeRat
   const [toDate, setToDate] = React.useState("");
   const [deletingId, setDeletingId] = React.useState(null);
   const [isDeletingAll, setIsDeletingAll] = React.useState(false);
+  const [expandedHistoryIds, setExpandedHistoryIds] = React.useState(() => new Set());
   const safeHistoryRows = Array.isArray(historyRows) ? historyRows : [];
   
   const visibleHistoryRows = safeHistoryRows.filter((row) => {
@@ -124,8 +183,10 @@ export default function HistoryPage({ historyRows, selectedCurrency, exchangeRat
                 <tr>
                   <th>{t.historyDateColumn || "Date"}</th>
                   <th>{t.historyItemColumn || "Item"}</th>
+                  <th>{t.historyAmountColumn || "Amount"}</th>
                   <th>{t.historyActionColumn || "Action"}</th>
                   <th>{t.historySourceColumn || "Source"}</th>
+                  <th>{t.historyDetailsColumn || "Details"}</th>
                   <th>{t.historyManageColumn || "Manage"}</th>
                 </tr>
               </thead>
@@ -136,6 +197,9 @@ export default function HistoryPage({ historyRows, selectedCurrency, exchangeRat
                   const before = payload.before;
                   const after = payload.after;
                   const { date, time } = splitLoggedAt(row.loggedAt);
+                  const summaryItem = after || before || row;
+                  const isExpanded = expandedHistoryIds.has(row.id);
+                  const detailsId = `history-details-${row.id}`;
 
                   return (
                     <React.Fragment key={`history-${row.id}`}>
@@ -145,44 +209,34 @@ export default function HistoryPage({ historyRows, selectedCurrency, exchangeRat
                           <small className="history-time-cell">{time}</small>
                         </td>
                         <td className="history-item-cell">
-                          {(row.action === "import" || row.action === "export") && (
-                            <span className="history-csv-item">
-                              <strong>{row.title}</strong>
-                              {row.note && <small>{row.note}</small>}
-                            </span>
-                          )}
-                          {row.action === "add" && (
-                            <EntryLine
-                              data={{ title: row.title, amount: row.amount, entryDate: row.targetDate, categoryIcon: row.categoryIcon, note: row.note }}
-                              selectedCurrency={selectedCurrency}
-                              exchangeRates={exchangeRates}
-                            />
-                          )}
-                          {row.action === "update" && (
-                            <>
-                              <EntryLine data={before} selectedCurrency={selectedCurrency} exchangeRates={exchangeRates} faded />
-                              <span className="history-arrow">→</span>
-                              <EntryLine data={after} selectedCurrency={selectedCurrency} exchangeRates={exchangeRates} />
-                            </>
-                          )}
-                          {row.action === "delete" && (
-                            <>
-                              <EntryLine data={before} selectedCurrency={selectedCurrency} exchangeRates={exchangeRates} faded />
-                              <span className="history-arrow history-arrow--delete">→ {t.historyActionDelete}</span>
-                            </>
-                          )}
-                          {row.action !== "add" && row.action !== "import" && row.action !== "export" && !before && (
-                            <EntryLine
-                              data={{ title: row.title, amount: row.amount, entryDate: row.targetDate, categoryIcon: row.categoryIcon, note: row.note }}
-                              selectedCurrency={selectedCurrency}
-                              exchangeRates={exchangeRates}
-                            />
-                          )}
+                          <span className="history-summary-item">
+                            {summaryItem.categoryIcon && <span aria-hidden="true">{summaryItem.categoryIcon}</span>}
+                            <strong>{summaryItem.title || row.title || "—"}</strong>
+                          </span>
                         </td>
 
+                        <td className="history-amount-cell">
+                          {getHistoryAmount(row, before, after, selectedCurrency, exchangeRates)}
+                        </td>
                         <td><ActionBadge action={row.action} t={t} /></td>
                         <td>{row.action === "import" || row.action === "export" ? (t.historySourceCsv || "CSV") : row.source === "monthly" ? t.historySourceMonthly : t.historySourceDaily}</td>
 
+                        <td>
+                          <button
+                            type="button"
+                            className="secondary-button history-details-button"
+                            aria-expanded={isExpanded}
+                            aria-controls={detailsId}
+                            onClick={() => setExpandedHistoryIds((current) => {
+                              const next = new Set(current);
+                              if (next.has(row.id)) next.delete(row.id);
+                              else next.add(row.id);
+                              return next;
+                            })}
+                          >
+                            {isExpanded ? (t.historyHideDetailsButton || "Hide") : (t.historyDetailsButton || "Details")}
+                          </button>
+                        </td>
                         <td className="history-table-actions">
                           <button
                             type="button"
@@ -204,6 +258,20 @@ export default function HistoryPage({ historyRows, selectedCurrency, exchangeRat
                           </button>
                         </td>
                       </tr>
+                      {isExpanded && (
+                        <tr className="history-detail-row">
+                          <td id={detailsId} className="history-detail-cell" colSpan={7}>
+                            <HistoryDetails
+                              row={row}
+                              before={before}
+                              after={after}
+                              t={t}
+                              selectedCurrency={selectedCurrency}
+                              exchangeRates={exchangeRates}
+                            />
+                          </td>
+                        </tr>
+                      )}
                     </React.Fragment>
                   );
                 })}

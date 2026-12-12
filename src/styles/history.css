@@ -68,31 +68,44 @@
 
 .history-table th:nth-child(1),
 .history-table td:nth-child(1) {
-  width: 150px;
+  width: 140px;
   text-align: left;
   white-space: nowrap;
 }
 
 .app-table.history-table th:nth-child(2),
 .app-table.history-table td:nth-child(2) {
-  width: auto;
+  width: 28%;
   text-align: left;
 }
 
 .history-table th:nth-child(3),
 .history-table td:nth-child(3) {
-  width: 72px;
-  text-align: left;
+  width: 140px;
+  text-align: right;
+  white-space: nowrap;
 }
 
 .history-table th:nth-child(4),
 .history-table td:nth-child(4) {
-  width: 72px;
+  width: 82px;
   text-align: left;
 }
 
 .history-table th:nth-child(5),
 .history-table td:nth-child(5) {
+  width: 72px;
+  text-align: left;
+}
+
+.history-table th:nth-child(6),
+.history-table td:nth-child(6) {
+  width: 100px;
+  text-align: left;
+}
+
+.history-table th:nth-child(7),
+.history-table td:nth-child(7) {
   width: 120px;
   text-align: left;
   white-space: nowrap;
@@ -107,7 +120,36 @@
 }
 
 .history-item-cell {
-  min-width: 220px;
+  min-width: 150px;
+}
+
+.history-summary-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.history-summary-item strong {
+  overflow-wrap: anywhere;
+}
+
+.history-amount-cell {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.history-amount-change-arrow {
+  display: inline-block;
+  margin: 0 5px;
+  color: var(--ink-soft);
+}
+
+.history-details-button {
+  min-width: 74px;
+  padding: 5px 8px;
+  font-size: 0.8rem;
 }
 
 .history-csv-item {
@@ -131,6 +173,46 @@
   padding-bottom: 10px;
   border-top: 0;
   text-align: left;
+}
+
+.history-details {
+  display: grid;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: rgba(5, 18, 34, 0.32);
+  color: var(--ink-soft);
+}
+
+.history-details dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 8px 16px;
+  margin: 0;
+}
+
+.history-details dl > div {
+  display: grid;
+  gap: 3px;
+}
+
+.history-details dt {
+  color: var(--ink-soft);
+  font-size: 0.72rem;
+}
+
+.history-details dd {
+  margin: 0;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.history-detail-change {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 
 .history-column-header {

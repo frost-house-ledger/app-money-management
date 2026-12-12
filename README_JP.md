@@ -15,9 +15,11 @@ HouseLedger は tauri と React で作られた、軽量でプライバシー重
 
 - **コア** — 日次エントリ、月次の固定項目、編集可能な履歴（差分表示）
 - **分析** — 月次グラフ、カテゴリ別内訳、年次サマリー
+- **貯金シミュレーション** — 現在の貯金額と月間収支から将来の推移を試算。変更月ごとの収入・支出も設定可能（[使い方と計算方法](docs/jp/SAVINGS_SIMULATION.md)）
 - **同期** — Desktop と Android 間のオプション LAN 同期（クラウド不要）
 - **マルチ通貨** — 為替レートに基づく複数通貨表示
 - **多言語対応** — UI の多言語化とロケールに依存した書式設定
+- **CSV入出力** — [CSV形式・インポート手順・テンプレート](docs/jp/DATA_BACKUP.md#csv-import-export)
 
 ## 画面デモ
 
@@ -27,25 +29,33 @@ HouseLedger は tauri と React で作られた、軽量でプライバシー重
 
 日々の費用・収入・投資を、日付・カテゴリ・金額つきのカードで確認できます。
 
-<img src="docs/screenshots/jp/daily-demo.png" alt="日次入力画面" width="900" />
+<img src="docs/jp/screenshots/daily-demo.png" alt="日次入力画面" width="900" />
 
 ### 月次固定項目
 
 固定費・固定収入・定期投資を月単位で管理し、選択月の合計を確認できます。
 
-<img src="docs/screenshots/jp/monthly-demo.png" alt="月次固定項目画面" width="900" />
+<img src="docs/jp/screenshots/monthly-demo.png" alt="月次固定項目画面" width="900" />
 
 ### 統計
 
 年間の収入・費用推移と、月単位で確認できる収支・残高カレンダーを表示します。
 
-<img src="docs/screenshots/jp/statistics-demo.png" alt="統計画面" width="900" />
+<img src="docs/jp/screenshots/statistics-demo.png" alt="統計画面" width="900" />
+
+### 貯金シミュレーション
+
+現在の貯金額、月間収入・支出、変更月ごとの金額を入力し、月別カレンダーで将来の収支と貯金見込みを比較できます。
+
+<img src="docs/jp/screenshots/savings-simulation-demo.png" alt="貯金シミュレーション画面" width="900" />
+
+計算例・入力方法・制約は[貯金シミュレーションガイド](docs/jp/SAVINGS_SIMULATION.md)を参照してください。
 
 ### 分析
 
-カテゴリ別の支出比率、目標額との差、年間のカテゴリ推移を確認できます。
+カテゴリごとに月間の見込み額を設定し、統計・分析で実績支出と見込み支出を表や年間グラフで比較できます。
 
-<img src="docs/screenshots/jp/analysis-demo.png" alt="分析画面" width="900" />
+<img src="docs/jp/screenshots/analysis-demo.png" alt="分析画面" width="900" />
 
 <details>
 <summary>履歴と設定</summary>
@@ -54,13 +64,13 @@ HouseLedger は tauri と React で作られた、軽量でプライバシー重
 
 追加・更新・削除の差分を時系列で確認できます。
 
-<img src="docs/screenshots/jp/history-demo.png" alt="入力履歴画面" width="900" />
+<img src="docs/jp/screenshots/history-demo.png" alt="入力履歴画面" width="900" />
 
 #### 設定
 
 表示言語、通貨、CSV入出力、LAN同期をまとめて管理できます。
 
-<img src="docs/screenshots/jp/settings-demo.png" alt="設定画面" width="900" />
+<img src="docs/jp/screenshots/settings-demo.png" alt="設定画面" width="900" />
 
 </details>
 
@@ -143,9 +153,9 @@ npm run release -- -v 0.2.0
 
 ## ドキュメント
 
-- [バックアップと復元](docs/DATA_BACKUP.md) — バックアップ方法、復元手順、保存場所、CSV の範囲、LAN 同期時の注意点
-- [アーキテクチャ](docs/ARCHITECTURE.md) — React、tauri、SQLite、Capacitor、API アダプター、LAN 同期の役割
-- [リリースガイド](docs/RELEASE.md) — リリースコマンド、ドライラン、ブランチ要件、Windows x64 インストーラー
+- [バックアップと復元](docs/jp/DATA_BACKUP.md) — バックアップ方法、復元手順、保存場所、[CSV形式とテンプレート](docs/jp/DATA_BACKUP.md#csv-import-export)、LAN 同期時の注意点
+- [アーキテクチャ](docs/jp/ARCHITECTURE.md) — React、tauri、SQLite、Capacitor、API アダプター、LAN 同期の役割
+- [リリースガイド](docs/jp/RELEASE.md) — リリースコマンド、ドライラン、ブランチ要件、Windows インストーラー
 - [セキュリティポリシー](SECURITY.md) — 脆弱性の報告方法とセキュリティ上の注意
 
 ## データ保存
