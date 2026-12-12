@@ -1081,14 +1081,27 @@ export default function App() {
       {!isStatisticsSimulation && <>
       {/* Current month expenses and investments, plus income */}
       <section className="card main-snapshot spend-hero">
-        <input
-          className="spend-hero-month-picker"
-          type="month"
-          aria-label={t.chartMonthLabel}
-          title={t.chartMonthHelp}
-          value={selectedMonth}
-          onChange={(e) => setSelectedMonth(e.target.value)}
-        />
+        <div className="spend-hero-month-nav">
+          <button
+            type="button"
+            className="spend-hero-month-step"
+            aria-label={t.calendarPreviousMonth}
+            title={t.calendarPreviousMonth}
+            onClick={() => setSelectedMonth((month) => addMonths(month, -1))}
+          >
+            ‹
+          </button>
+          <strong aria-live="polite">{selectedMonthLabel}</strong>
+          <button
+            type="button"
+            className="spend-hero-month-step"
+            aria-label={t.calendarNextMonth}
+            title={t.calendarNextMonth}
+            onClick={() => setSelectedMonth((month) => addMonths(month, 1))}
+          >
+            ›
+          </button>
+        </div>
         <div className="spend-hero-stats spend-hero-stats--balanced">
           <div className="snapshot-item">
             <span>{t.spendingAndInvestmentLabel}</span>
@@ -1160,18 +1173,18 @@ export default function App() {
 
         <button
           type="button"
-          className={`tab-button ${activePage === "chart" ? "active" : ""}`}
-          onClick={() => setActivePage("chart")}
-        >
-          {t.statisticsPageTab}
-        </button>
-
-        <button
-          type="button"
           className={`tab-button ${activePage === "analysis" ? "active" : ""}`}
           onClick={() => setActivePage("analysis")}
         >
           {t.analysisPageTab}
+        </button>
+
+        <button
+          type="button"
+          className={`tab-button ${activePage === "chart" ? "active" : ""}`}
+          onClick={() => setActivePage("chart")}
+        >
+          {t.statisticsPageTab}
         </button>
 
         <button

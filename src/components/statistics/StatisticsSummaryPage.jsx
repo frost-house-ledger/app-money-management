@@ -4,6 +4,7 @@ import { convertBaseAmountToDisplay, formatCurrency } from "../../lib/currency.j
 import SavingsSimulationPanel from "./SavingsSimulationPanel.jsx";
 import { logError } from "../../lib/logger.js";
 import { isRecurringActiveInMonth } from "../../lib/recurring.js";
+import { loadAnnualCategoryTargets } from "../../lib/categoryTargets.js";
 
 import {
   Chart as ChartJS,
@@ -56,6 +57,7 @@ export default function StatisticsSummaryPage({ selectedMonth, setSelectedMonth 
   const [loadError, setLoadError] = useState("");
   const [dailyEntries, setDailyEntries] = useState([]);
   const [recurringItems, setRecurringItems] = useState([]);
+  const [targetForecastByMonth, setTargetForecastByMonth] = useState({});
   const [dailyLoadState, setDailyLoadState] = useState("loading");
   const [monthlyTableOpen, setMonthlyTableOpen] = useState(true);
   const [selectedCalendarDate, setSelectedCalendarDate] = useState("");
@@ -83,20 +85,18 @@ export default function StatisticsSummaryPage({ selectedMonth, setSelectedMonth 
 
   async function loadAnnualDailyEntries() {
     setDailyLoadState("loading");
-    if (!api?.entry?.list || !api?.recurring?.list) {
-      setDailyEntries([]);
-      setRecurringItems([]);
-      setDailyLoadState("ready");
-      return;
-    }
     try {
       const months = Array.from({ length: 12 }, (_, index) => `${year}-${String(index + 1).padStart(2, "0")}`);
-      const [entryResults, recurringResult] = await Promise.all([
-        Promise.all(months.map((month) => api.entry.list({ month }))),
-        api.recurring.list()
+      const [entryResults, recurringResult, targetsResult] = await Promise.all([
+        api?.entry?.list
+          ? Promise.all(months.map((month) => api.entry.list({ month })))
+          : Promise.resolve([]),
+        api?.recurring?.list ? api.recurring.list() : Promise.resolve([]),
+        loadAnnualCategoryTargets(api, year)
       ]);
       setDailyEntries(entryResults.flatMap((result) => Array.isArray(result) ? result : []));
       setRecurringItems(Array.isArray(recurringResult) ? recurringResult : []);
+      setTargetForecastByMonth(targetsResult.targetForecastByMonth);
       setDailyLoadState("ready");
     } catch (err) {
       logError("StatisticsSummaryPage.loadDailyEntries", err);
@@ -111,6 +111,39 @@ export default function StatisticsSummaryPage({ selectedMonth, setSelectedMonth 
     loadAnnualDailyEntries();
   }, [year]);
   const safeRows = Array.isArray(rows) ? rows : [];
+  const actualDataReady = dailyLoadState === "ready";
+
+  const actualMonthlyTotals = useMemo(() => {
+    const totals = {};
+    for (const row of dailyEntries) {
+      const month = String(row.entryDate || "").slice(0, 7);
+      if (!/^\d{4}-\d{2}$/.test(month)) continue;
+      if (!totals[month]) totals[month] = { income: 0, fee: 0 };
+      if (row.type === "income" || row.type === "fee") {
+        totals[month][row.type] += Number(row.amount || 0);
+      }
+    }
+    for (const item of recurringItems) {
+      if (item.type !== "income") continue;
+      for (let monthNumber = 1; monthNumber <= 12; monthNumber += 1) {
+        const month = `${year}-${String(monthNumber).padStart(2, "0")}`;
+        if (!isRecurringActiveInMonth(item, month)) continue;
+        if (!totals[month]) totals[month] = { income: 0, fee: 0 };
+        totals[month].income += Number(item.amount || 0);
+      }
+    }
+    return totals;
+  }, [dailyEntries, recurringItems, year]);
+
+  const expectedExpensesByMonth = useMemo(() => {
+    return Object.fromEntries(Object.entries(targetForecastByMonth).map(([month, targets]) => {
+      const values = Object.values(targets || {})
+        .filter((value) => value !== "" && value != null)
+        .map(Number)
+        .filter(Number.isFinite);
+      return [month, values.length > 0 ? values.reduce((sum, value) => sum + value, 0) : null];
+    }));
+  }, [targetForecastByMonth]);
 
   const rowsWithDiff = useMemo(() => {
     try {
@@ -353,16 +386,23 @@ export default function StatisticsSummaryPage({ selectedMonth, setSelectedMonth 
                     datasets: [
                       {
                         type: "bar",
-                        label: t.summaryIncome,
-                        data: rowsWithDiff.map((r) => Number(r.income || 0)),
+                        label: t.actualIncomeLabel || "Actual income",
+                        data: rowsWithDiff.map((r) => actualDataReady ? (actualMonthlyTotals[r.month]?.income || 0) : null),
                         backgroundColor: "rgba(34,197,94,0.6)",
                         yAxisID: "y",
                       },
                       {
                         type: "bar",
-                        label: t.summaryFee,
-                        data: rowsWithDiff.map((r) => Number(r.fee || 0)),
+                        label: t.actualExpenseLabel || "Actual expenses",
+                        data: rowsWithDiff.map((r) => actualDataReady ? (actualMonthlyTotals[r.month]?.fee || 0) : null),
                         backgroundColor: "rgba(239,68,68,0.6)",
+                        yAxisID: "y",
+                      },
+                      {
+                        type: "bar",
+                        label: t.expectedExpenseLabel || "Expected expenses",
+                        data: rowsWithDiff.map((r) => expectedExpensesByMonth[r.month] ?? null),
+                        backgroundColor: "rgba(79,134,198,0.65)",
                         yAxisID: "y",
                       },
                     ],
@@ -397,15 +437,19 @@ export default function StatisticsSummaryPage({ selectedMonth, setSelectedMonth 
 
             <br />
 
+            <p className="subtext statistics-expected-expense-note">
+              {t.expectedExpenseSourceHelp || "Expected expenses are based on category estimates set in the Analysis tab."}
+            </p>
+
             <table className="app-table">
               <thead>
                 <tr>
-                  <th>{t.monthLabel}</th>
-                  <th>{t.summaryIncome}</th>
-                  <th>{t.summaryFee}</th>
-                  <th>{t.summaryBalance}</th>
+                  <th>{t.monthShortLabel || "Month"}</th>
+                  <th>{t.actualIncomeTableLabel || "Act. income"}</th>
+                  <th>{t.actualExpenseTableLabel || "Act. expense"}</th>
+                  <th>{t.expectedExpenseTableLabel || "Est. expense"}</th>
                   {/* <th>{t.monthComparisonLabel}</th> */}
-                  <th>{t.cumulativeLabel || "Cumulative"}</th>
+                  <th>{t.cumulativeTableLabel || "Cum."}</th>
                 </tr>
               </thead>
               <tbody>
@@ -414,9 +458,9 @@ export default function StatisticsSummaryPage({ selectedMonth, setSelectedMonth 
                   return (
                     <tr key={row.month}>
                       <td><strong>{row.month}</strong></td>
-                      <td>{formatCurrency(row.income, selectedCurrency, exchangeRates)}</td>
-                      <td>{formatCurrency(row.fee, selectedCurrency, exchangeRates)}</td>
-                      <td>{formatCurrency(getMonthlyNet(row), selectedCurrency, exchangeRates)}</td>
+                      <td>{actualDataReady ? formatCurrency(actualMonthlyTotals[row.month]?.income || 0, selectedCurrency, exchangeRates) : "—"}</td>
+                      <td>{actualDataReady ? formatCurrency(actualMonthlyTotals[row.month]?.fee || 0, selectedCurrency, exchangeRates) : "—"}</td>
+                      <td>{expectedExpensesByMonth[row.month] == null ? "—" : formatCurrency(expectedExpensesByMonth[row.month], selectedCurrency, exchangeRates)}</td>
                       {/* <td
                         className={
                           row.diffFromPrevious == null
@@ -436,6 +480,7 @@ export default function StatisticsSummaryPage({ selectedMonth, setSelectedMonth 
                 })}
               </tbody>
             </table>
+
             </>}
 
             <section className="monthly-cashflow-calendar" aria-labelledby="monthly-cashflow-title">
@@ -556,6 +601,8 @@ export default function StatisticsSummaryPage({ selectedMonth, setSelectedMonth 
                           <span>{t.calendarIncludesRecurring}</span>
                         )}
                       </div>
+
+                      {/* Day data for the calendar */}
                       <div className="monthly-calendar-day-breakdown">
                         <div>
                           <span>{t.summaryFee}</span>

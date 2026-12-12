@@ -53,7 +53,7 @@ HouseLedger は tauri と React で作られた、軽量でプライバシー重
 
 ### 分析
 
-カテゴリ別の支出比率、目標額との差、年間のカテゴリ推移を確認できます。
+カテゴリごとに月間の見込み額を設定し、統計・分析で実績支出と見込み支出を表や年間グラフで比較できます。
 
 <img src="docs/jp/screenshots/analysis-demo.png" alt="分析画面" width="900" />
 

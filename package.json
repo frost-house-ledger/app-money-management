@@ -27,7 +27,7 @@
     "android:apk:release": "npm run android:sync && cd android && gradlew.bat assembleRelease"
   },
   "keywords": [],
-  "license": "ISC",
+  "license": "MIT",
   "dependencies": {
     "@capacitor-community/sqlite": "^8.1.1",
     "@capacitor/android": "^8.5.1",

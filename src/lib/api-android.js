@@ -1182,6 +1182,7 @@ export function createAndroidApi() {
         const db = await getDb();
         const categoryMap = new Map(readCategories().map((item) => [item.id, item]));
         const totals = new Map();
+        const actualTotals = new Map();
         const res = await db.query(
           `SELECT category_id AS categoryId, COALESCE(SUM(amount),0) AS total
            FROM daily_entries
@@ -1194,6 +1195,7 @@ export function createAndroidApi() {
           const key = String(row.categoryId || "other");
           const current = totals.get(key) || 0;
           totals.set(key, current + Number(row.total || 0));
+          actualTotals.set(key, (actualTotals.get(key) || 0) + Number(row.total || 0));
         });
 
         readRecurring().forEach((item) => {
@@ -1211,6 +1213,8 @@ export function createAndroidApi() {
             return {
               categoryId,
               total,
+              actualTotal: actualTotals.get(categoryId) || 0,
+              recurringTotal: total - (actualTotals.get(categoryId) || 0),
               categoryDisplay: pickCategoryLabel(category, locale),
               categoryIcon: category?.icon || "🏷️"
             };
@@ -1223,6 +1227,7 @@ export function createAndroidApi() {
         const db = await getDb();
         const categoryMap = new Map(readCategories().map((item) => [item.id, item]));
         const totals = new Map();
+        const actualTotals = new Map();
         const res = await db.query(
           `SELECT substr(entry_date,1,7) AS month, category_id AS categoryId, COALESCE(SUM(amount),0) AS total
            FROM daily_entries
@@ -1235,6 +1240,7 @@ export function createAndroidApi() {
           const key = `${row.month}::${String(row.categoryId || "other")}`;
           const current = totals.get(key) || 0;
           totals.set(key, current + Number(row.total || 0));
+          actualTotals.set(key, (actualTotals.get(key) || 0) + Number(row.total || 0));
         });
 
         const recurringItems = readRecurring();
@@ -1262,6 +1268,8 @@ export function createAndroidApi() {
               month,
               categoryId,
               total,
+              actualTotal: actualTotals.get(compositeKey) || 0,
+              recurringTotal: total - (actualTotals.get(compositeKey) || 0),
               categoryDisplay: pickCategoryLabel(category, locale),
               categoryIcon: category?.icon || "🏷️"
             };

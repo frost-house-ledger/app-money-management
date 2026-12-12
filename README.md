@@ -87,7 +87,7 @@ See the [savings simulation guide](docs/en/SAVINGS_SIMULATION.md) for the calcul
 
 ### Analysis
 
-Review category totals, target-budget overruns, spending shares, and annual category trends.
+Set expected monthly amounts by category, then compare actual and expected expenses in the monthly table and annual trend chart.
 
 <img src="docs/en/screenshots/analysis-demo-en.png" alt="Analysis screen" width="900" />
 

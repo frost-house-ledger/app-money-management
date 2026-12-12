@@ -6,38 +6,40 @@ import {
   CategoryScale,
   LinearScale,
   BarElement,
+  LineController,
   LineElement,
   PointElement,
   Tooltip,
   Legend,
 } from "chart.js";
-import { Pie, Bar } from 'react-chartjs-2';
+import { Pie, Line } from 'react-chartjs-2';
 
 // register Chart.js components for react-chartjs-2
-ChartJS.register(ArcElement, CategoryScale, LinearScale, BarElement, LineElement, PointElement, Tooltip, Legend);
+ChartJS.register(ArcElement, CategoryScale, LinearScale, BarElement, LineController, LineElement, PointElement, Tooltip, Legend);
 import { formatCurrency } from "../../lib/currency.js";
+import { addMonths } from "../../lib/date.js";
 import { logError } from "../../lib/logger.js";
+import { loadAnnualCategoryTargets } from "../../lib/categoryTargets.js";
+import { resolveCategoryLabel } from "../../lib/categoryPresentation.js";
 import TargetAmountSetting from "./TargetAmountSetting.jsx";
 
 const COLORS = ["#f97f69", "#2fbc9d", "#4f86c6", "#f4b942", "#b892ff", "#6bc1a7", "#f28c8c"];
 
 export default function CategoryAnalysisPage({ selectedMonth, range, selectedCurrency, exchangeRates, locale, t }) {
   const [breakdownRows, setBreakdownRows] = useState([]);
+  const [pieBreakdownRows, setPieBreakdownRows] = useState([]);
   const [trendRows, setTrendRows] = useState([]);
+  const [categories, setCategories] = useState([]);
   const [targets, setTargets] = useState({});
+  const [recurringTargets, setRecurringTargets] = useState({});
+  const [monthlyOverridesByMonth, setMonthlyOverridesByMonth] = useState({});
+  const [targetForecastByMonth, setTargetForecastByMonth] = useState({});
+  const [selectedTrendCategory, setSelectedTrendCategory] = useState("");
+  const [pieMonth, setPieMonth] = useState(selectedMonth);
   const [saving, setSaving] = useState(false);
   const [saveMessage, setSaveMessage] = useState("");
   const [view, setView] = useState("main"); // 'main' or 'targetSetting'
   const [targetSettingMode, setTargetSettingMode] = useState("month");
-
-  function readLocalTargets(key) {
-    try {
-      return JSON.parse(localStorage.getItem(key) || "{}");
-    } catch (e) {
-      logError("CategoryAnalysisPage.readLocalTargets", e);
-      return {};
-    }
-  }
 
   useEffect(() => {
     async function load() {
@@ -45,16 +47,24 @@ export default function CategoryAnalysisPage({ selectedMonth, range, selectedCur
         const year = selectedMonth.slice(0, 4);
         const yearStartMonth = `${year}-01`;
         const yearEndMonth = `${year}-12`;
-        const [breakdown, trend] = await Promise.all([
+        const categoryListRequest = typeof api?.category?.list === "function"
+          ? api.category.list().catch((error) => {
+              logError("CategoryAnalysisPage.loadCategories", error);
+              return [];
+            })
+          : Promise.resolve([]);
+        const [breakdown, trend, categoryList] = await Promise.all([
           api.summary.categoryBreakdown({ month: selectedMonth, locale }),
           api.summary.categoryTrend({
             fromMonth: yearStartMonth,
             toMonth: yearEndMonth,
             locale
-          })
+          }),
+          categoryListRequest
         ]);
         setBreakdownRows(Array.isArray(breakdown) ? breakdown : []);
         setTrendRows(Array.isArray(trend) ? trend : []);
+        setCategories(Array.isArray(categoryList) ? categoryList : []);
       } catch (err) {
         logError("CategoryAnalysisPage.load", err);
         setBreakdownRows([]);
@@ -66,36 +76,64 @@ export default function CategoryAnalysisPage({ selectedMonth, range, selectedCur
   }, [selectedMonth, locale]
   );
 
-  // Load saved monthly targets for the selected month from localStorage
+  useEffect(() => {
+    setPieMonth(selectedMonth);
+  }, [selectedMonth]);
+
+  useEffect(() => {
+    async function loadPieBreakdown() {
+      try {
+        const breakdown = await api.summary.categoryBreakdown({ month: pieMonth, locale });
+        setPieBreakdownRows(Array.isArray(breakdown) ? breakdown : []);
+      } catch (error) {
+        logError("CategoryAnalysisPage.loadPieBreakdown", error);
+        setPieBreakdownRows([]);
+      }
+    }
+
+    loadPieBreakdown();
+  }, [pieMonth, locale]);
+
   useEffect(() => {
     async function loadTargets() {
-      // Prefer DB-stored targets when available
       try {
-        const fromDb = await api.targets.get(selectedMonth);
-        if (Array.isArray(fromDb) && fromDb.length > 0) {
-          const map = Object.fromEntries(fromDb.map((r) => [r.categoryId, Number(r.amount || 0)]));
-          setTargets(map);
-          return;
-        }
+        const loaded = await loadAnnualCategoryTargets(api, selectedMonth.slice(0, 4));
+        setRecurringTargets(loaded.recurringTargets);
+        setMonthlyOverridesByMonth(loaded.monthlyOverridesByMonth);
+        setTargetForecastByMonth(loaded.targetForecastByMonth);
+        setTargets(loaded.targetForecastByMonth[selectedMonth] || {});
       } catch (e) {
-        logError("CategoryAnalysisPage.loadTargets.db", e);
+        logError("CategoryAnalysisPage.loadTargets", e);
       }
-      const monthlyTargets = readLocalTargets(`categoryTargets:${selectedMonth}`);
-      const recurringTargets = readLocalTargets("categoryTargets:recurring");
-      setTargets(Object.keys(monthlyTargets).length > 0 ? monthlyTargets : recurringTargets);
     }
     loadTargets();
   }, [selectedMonth]);
 
   function handleTargetChange(categoryKey, value) {
-    const keyName = targetSettingMode === "recurring"
-      ? "categoryTargets:recurring"
-      : `categoryTargets:${selectedMonth}`;
     const num = value === "" ? "" : Number(value || 0);
     setTargets((prev) => {
       const next = { ...(prev || {}), [categoryKey]: num };
       try {
-        localStorage.setItem(keyName, JSON.stringify(next));
+        if (targetSettingMode === "recurring") {
+          localStorage.setItem("categoryTargets:recurring", JSON.stringify(next));
+          setRecurringTargets(next);
+          setTargetForecastByMonth((current) => Object.fromEntries(
+            Object.entries(current).map(([month, values]) => [
+              month,
+              { ...next, ...(monthlyOverridesByMonth[month] || {}) }
+            ])
+          ));
+        } else {
+          localStorage.setItem(`categoryTargets:${selectedMonth}`, JSON.stringify(next));
+          setMonthlyOverridesByMonth((current) => ({
+            ...current,
+            [selectedMonth]: { ...(current[selectedMonth] || {}), [categoryKey]: num }
+          }));
+          setTargetForecastByMonth((current) => ({
+            ...current,
+            [selectedMonth]: { ...(current[selectedMonth] || {}), [categoryKey]: num }
+          }));
+        }
       } catch (e) {
         logError("CategoryAnalysisPage.handleTargetChange.localStorage", e);
       }
@@ -128,7 +166,12 @@ export default function CategoryAnalysisPage({ selectedMonth, range, selectedCur
   function openTargetSetting(mode) {
     setTargetSettingMode(mode);
     if (mode === "recurring") {
-      setTargets(readLocalTargets("categoryTargets:recurring"));
+      setTargets(recurringTargets);
+    } else {
+      setTargets({
+        ...recurringTargets,
+        ...(monthlyOverridesByMonth[selectedMonth] || {})
+      });
     }
     setView("targetSetting");
   }
@@ -143,6 +186,7 @@ export default function CategoryAnalysisPage({ selectedMonth, range, selectedCur
       // Merge rows by display name to avoid duplicate categoryDisplay entries
       const map = new Map();
       for (const row of safeBreakdownRows) {
+        if (String(row.categoryId || "").toLowerCase() === "salary") continue;
         const display = String(row.categoryDisplay || "");
         if (map.has(display)) {
           const existing = map.get(display);
@@ -161,9 +205,37 @@ export default function CategoryAnalysisPage({ selectedMonth, range, selectedCur
     }
   }, [safeBreakdownRows]);
 
+  const categoryRows = useMemo(() => {
+    const rowsById = new Map(
+      categories
+        .filter((category) => String(category.id).toLowerCase() !== "salary")
+        .map((category) => [
+        String(category.id),
+        {
+          categoryId: String(category.id),
+          categoryDisplay: resolveCategoryLabel(category, category.id, locale),
+          categoryIcon: category.icon || "🏷️",
+          actualTotal: 0,
+          total: 0
+        }
+        ])
+    );
+
+    for (const row of mergedRows) {
+      const key = String(row.categoryId || row.categoryDisplay);
+      if (key.toLowerCase() === "salary") continue;
+      const current = rowsById.get(key);
+      rowsById.set(key, current
+        ? { ...current, ...row, actualTotal: Number(row.actualTotal ?? row.total ?? 0) }
+        : { ...row, actualTotal: Number(row.actualTotal ?? row.total ?? 0) });
+    }
+
+    return Array.from(rowsById.values());
+  }, [categories, locale, mergedRows]);
+
   const total = useMemo(() => {
     try {
-      return mergedRows.reduce((sum, row) => sum + Number(row.total || 0), 0);
+      return mergedRows.reduce((sum, row) => sum + Number(row.actualTotal ?? row.total ?? 0), 0);
     } catch (err) {
       logError("CategoryAnalysisPage.total", err);
       return 0;
@@ -172,49 +244,139 @@ export default function CategoryAnalysisPage({ selectedMonth, range, selectedCur
 
   const pieData = useMemo(() => {
     try {
-      return mergedRows.map((row) => ({
-        name: `${row.categoryIcon} ${row.categoryDisplay}`,
-        value: Number(row.total || 0)
-      }));
+      const rowsByCategory = new Map();
+      for (const row of pieBreakdownRows) {
+        if (String(row.categoryId || "").toLowerCase() === "salary") continue;
+        const display = String(row.categoryDisplay || "");
+        const current = rowsByCategory.get(display);
+        if (current) {
+          current.value += Number(row.actualTotal ?? row.total ?? 0);
+        } else {
+          rowsByCategory.set(display, {
+            name: `${row.categoryIcon || ""} ${display}`.trim(),
+            value: Number(row.actualTotal ?? row.total ?? 0)
+          });
+        }
+      }
+      return Array.from(rowsByCategory.values())
+        .filter((item) => item.value > 0);
     } catch (err) {
       logError("CategoryAnalysisPage.pieData", err);
       return [];
     }
-  }, [mergedRows]);
+  }, [pieBreakdownRows]);
 
-  const trendData = useMemo(() => {
+  const pieTotal = useMemo(
+    () => pieData.reduce((sum, item) => sum + item.value, 0),
+    [pieData]
+  );
+  const pieMonthLocale = locale === "jp" ? "ja-JP" : locale || undefined;
+  const pieMonthLabel = new Intl.DateTimeFormat(pieMonthLocale, {
+    year: "numeric",
+    month: "long",
+    timeZone: "UTC"
+  }).format(new Date(`${pieMonth}-01T00:00:00Z`));
+
+  const trendCategories = useMemo(() => {
     try {
-      const year = selectedMonth.slice(0, 4);
-      const byMonth = new Map();
-      
-      // Initialize all 12 months in YYYY-MM format
-      for (let m = 1; m <= 12; m++) {
-        const month = `${year}-${String(m).padStart(2, '0')}`;
-        byMonth.set(month, { month });
+      const categoriesById = new Map();
+      for (const category of categoryRows) {
+        categoriesById.set(String(category.categoryId || category.categoryDisplay), category);
       }
-      
-      // Fill in data from safeTrendRows
-      safeTrendRows.forEach((row) => {
-        const current = byMonth.get(row.month) || { month: row.month };
-        current[row.categoryDisplay] = Number(row.total || 0);
-        byMonth.set(row.month, current);
-      });
-      
-      return Array.from(byMonth.values()).sort((a, b) => a.month.localeCompare(b.month));
-    } catch (err) {
-      logError("CategoryAnalysisPage.trendData", err);
-      return [];
-    }
-  }, [safeTrendRows, selectedMonth]);
 
-  const trendKeys = useMemo(() => {
-    try {
-      return Array.from(new Set(safeTrendRows.map((row) => row.categoryDisplay)));
+      const actualByCategory = new Map();
+      for (const row of safeTrendRows) {
+        const key = String(row.categoryId || row.categoryDisplay);
+        if (key.toLowerCase() === "salary") continue;
+        actualByCategory.set(key, (actualByCategory.get(key) || 0) + Number(row.actualTotal ?? row.total ?? 0));
+        if (!categoriesById.has(key)) categoriesById.set(key, row);
+      }
+
+      const expectedByCategory = new Set();
+      for (const monthTargets of Object.values(targetForecastByMonth)) {
+        for (const [key, value] of Object.entries(monthTargets || {})) {
+          if (key.toLowerCase() !== "salary" && value !== "" && value != null && Number.isFinite(Number(value))) {
+            expectedByCategory.add(key);
+          }
+        }
+      }
+
+      return Array.from(categoriesById.entries())
+        .filter(([key]) => (actualByCategory.get(key) || 0) > 0 || expectedByCategory.has(key))
+        .map(([id, category]) => ({
+          id,
+          label: category.categoryDisplay || resolveCategoryLabel(category, id, locale)
+        }));
     } catch (err) {
-      logError("CategoryAnalysisPage.trendKeys", err);
+      logError("CategoryAnalysisPage.trendCategories", err);
       return [];
     }
-  }, [safeTrendRows]);
+  }, [categoryRows, locale, safeTrendRows, targetForecastByMonth]);
+
+  const selectedTrendCategoryData = trendCategories.find((category) => category.id === selectedTrendCategory)
+    || trendCategories[0]
+    || null;
+
+  const trendLabels = useMemo(
+    () => Array.from({ length: 12 }, (_, index) => `${selectedMonth.slice(0, 4)}-${String(index + 1).padStart(2, "0")}`),
+    [selectedMonth]
+  );
+
+  const trendDatasets = useMemo(() => {
+    if (!selectedTrendCategoryData) return [];
+    const category = selectedTrendCategoryData;
+    const colorIndex = trendCategories.findIndex((item) => item.id === category.id);
+    const color = COLORS[colorIndex % COLORS.length];
+      const actualByMonth = new Map();
+      for (const row of safeTrendRows) {
+        if (String(row.categoryId || row.categoryDisplay) !== category.id) continue;
+        actualByMonth.set(
+          row.month,
+          (actualByMonth.get(row.month) || 0) + Number(row.actualTotal ?? row.total ?? 0)
+        );
+      }
+
+      const expectedValues = trendLabels.map((month) => {
+        const monthTargets = targetForecastByMonth[month] || {};
+        const value = monthTargets[category.id] ?? monthTargets[category.label];
+        return value === "" || value == null || !Number.isFinite(Number(value)) ? null : Number(value);
+      });
+
+      const datasets = [{
+        label: t.actualSeriesLabel || "Actual",
+        data: trendLabels.map((month) => actualByMonth.get(month) || 0),
+        borderColor: color,
+        backgroundColor: color,
+        pointRadius: 3,
+        pointHoverRadius: 5,
+        tension: 0.25,
+        spanGaps: false
+      }];
+
+      if (expectedValues.some((value) => value !== null)) {
+        datasets.push({
+          label: t.targetAmountLabel || "Expected monthly amount",
+          data: expectedValues,
+          borderColor: color,
+          backgroundColor: color,
+          borderDash: [6, 4],
+          pointStyle: "rectRot",
+          pointRadius: 3,
+          pointHoverRadius: 5,
+          tension: 0.25,
+          spanGaps: false
+        });
+      }
+      return datasets;
+  }, [safeTrendRows, selectedTrendCategoryData, targetForecastByMonth, trendCategories, trendLabels, t]);
+
+  useEffect(() => {
+    setSelectedTrendCategory((current) =>
+      trendCategories.some((category) => category.id === current)
+        ? current
+        : trendCategories[0]?.id || ""
+    );
+  }, [trendCategories]);
 
   const formatTrendRange = (selectedMonth) => {
     if (!selectedMonth || selectedMonth.length < 6) return "";
@@ -231,7 +393,7 @@ export default function CategoryAnalysisPage({ selectedMonth, range, selectedCur
       {/* Target Amount Setting Modal */}
       {view === "targetSetting" ? (
         <TargetAmountSetting
-          mergedRows={mergedRows}
+          mergedRows={categoryRows}
           targets={targets}
           handleTargetChange={handleTargetChange}
           handleSaveTargets={handleSaveTargets}
@@ -271,18 +433,18 @@ export default function CategoryAnalysisPage({ selectedMonth, range, selectedCur
               <thead>
                 <tr>
                   <th style={{ textAlign: "left", width: "140px"}}>{t.categoryLabel}</th>
-                  <th style={{ textAlign: "left", width: "140px"}}>{t.amountLabel}</th>
+                  <th style={{ textAlign: "left", width: "140px"}}>{t.actualAmountLabel || "Actual amount"}</th>
                   <th style={{ textAlign: "left", width: "140px"}}>{t.targetAmountLabel}</th>
                   <th style={{ textAlign: "left", width: "140px"}}>{t.householdShareLabel || t.percentageLabel}</th>
                 </tr>
               </thead>
 
               <tbody>
-                {mergedRows.map((row) => {
+                {categoryRows.map((row) => {
                   const key = row.categoryId || row.categoryDisplay;
 
                   const targetVal = targets[key] === "" || targets[key] === undefined ? null : Number(targets[key]);
-                  const amountVal = Number(row.total || 0);
+                  const amountVal = Number(row.actualTotal ?? row.total ?? 0);
                   const exceeded = targetVal !== null && !Number.isNaN(targetVal) && amountVal > targetVal;
                   const percentage = total > 0 ? ((amountVal / total) * 100).toFixed(1) : 0;
 
@@ -293,7 +455,7 @@ export default function CategoryAnalysisPage({ selectedMonth, range, selectedCur
                       </td>
 
                       <td style={{ textAlign: "left", width: "140px"}} className={`amount ${exceeded ? "exceeded" : ""}`}>
-                        {formatCurrency(row.total, selectedCurrency, exchangeRates)}
+                        {formatCurrency(amountVal, selectedCurrency, exchangeRates)}
                       </td>
                       <td style={{ textAlign: "left", width: "140px"}}>
                         {targetVal !== null && !Number.isNaN(targetVal)
@@ -312,50 +474,137 @@ export default function CategoryAnalysisPage({ selectedMonth, range, selectedCur
 
       {/* category trend graph for each month */}
       <section className="card chart-card">
-        <h2>{t.categoryTrendChartTitle}({formatTrendRange(selectedMonth)})</h2>
-        <div className="chart-wrap" style={{ display: "flex", alignItems: "flex-start", gap: 20 }}>
-          <div>
-            <Bar
-              data={{
-                labels: trendData.map((d) => d.month),
-                datasets: trendKeys.map((key, idx) => ({
-                  label: key,
-                  data: trendData.map((d) => d[key] ?? 0),
-                  backgroundColor: COLORS[idx % COLORS.length],
-                  borderRadius: 4,
-                  stack: "category",
-                })),
-              }}
-              options={{
-                responsive: false,
-                plugins: {
-                  legend: { 
-                    display: false,
-                  },
-                  tooltip: {
-                    callbacks: {
-                      label: (ctx) => ` ${ctx.dataset.label}: ${formatCurrency(ctx.parsed.y, selectedCurrency, exchangeRates)}`,
-                    },
-                  },
-                },
-                scales: {
-                  x: { stacked: true, grid: { color: "rgba(255,255,255,0.07)" }, ticks: { color: "#9dbbd8" } },
-                  y: { stacked: true, grid: { color: "rgba(255,255,255,0.07)" }, ticks: { color: "#9dbbd8" } },
-                },
-              }}
-              width={680}
-              height={300}
-            />
-          </div>
-          <div style={{ display: "flex", flexDirection: "column", gap: 8, paddingTop: 10, maxHeight: 300, overflowY: "auto", minWidth: 120 }}>
-            {trendKeys.map((key, idx) => (
-              <div key={key} style={{ display: "flex", alignItems: "center", gap: 8, fontSize: "0.875rem", flexShrink: 0 }}>
-                <div style={{ width: 14, height: 14, backgroundColor: COLORS[idx % COLORS.length], borderRadius: 2, flexShrink: 0 }}></div>
-                <span style={{ color: "#9dbbd8", whiteSpace: "nowrap" }}>{key}</span>
-              </div>
-            ))}
+        <div className="analysis-pie-header">
+          <h2>{t.categoryRatioChartTitle} ({pieMonth})</h2>
+          <div className="analysis-pie-month-nav" aria-label={t.monthLabel || "Month"}>
+            <button
+              type="button"
+              className="secondary-button"
+              aria-label={t.calendarPreviousMonth || "Previous month"}
+              title={t.calendarPreviousMonth || "Previous month"}
+              onClick={() => setPieMonth((month) => addMonths(month, -1))}
+            >
+              ‹
+            </button>
+            <strong aria-live="polite">{pieMonthLabel}</strong>
+            <button
+              type="button"
+              className="secondary-button"
+              aria-label={t.calendarNextMonth || "Next month"}
+              title={t.calendarNextMonth || "Next month"}
+              onClick={() => setPieMonth((month) => addMonths(month, 1))}
+            >
+              ›
+            </button>
           </div>
         </div>
+        {pieData.some((item) => item.value > 0) ? (
+          <div className="analysis-category-share">
+            <div className="analysis-category-pie">
+              <Pie
+                data={{
+                  labels: pieData.map((item) => item.name),
+                  datasets: [{
+                    data: pieData.map((item) => item.value),
+                    backgroundColor: pieData.map((_, index) => COLORS[index % COLORS.length]),
+                    borderColor: "rgba(12, 31, 52, 0.9)",
+                    borderWidth: 2
+                  }]
+                }}
+                options={{
+                  responsive: true,
+                  maintainAspectRatio: false,
+                  plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                      callbacks: {
+                        label: (context) => {
+                          const amount = Number(context.parsed || 0);
+                          const share = pieTotal > 0 ? (amount / pieTotal) * 100 : 0;
+                          return ` ${formatCurrency(amount, selectedCurrency, exchangeRates)} (${share.toFixed(1)}%)`;
+                        }
+                      }
+                    }
+                  }
+                }}
+              />
+            </div>
+            <div className="analysis-category-share-list">
+              {pieData.map((item, index) => (
+                <div className="analysis-category-share-item" key={item.name}>
+                  <i style={{ backgroundColor: COLORS[index % COLORS.length] }} aria-hidden="true" />
+                  <span>{item.name}</span>
+                  <strong>{pieTotal > 0 ? `${((item.value / pieTotal) * 100).toFixed(1)}%` : "0%"}</strong>
+                  <small>{formatCurrency(item.value, selectedCurrency, exchangeRates)}</small>
+                </div>
+              ))}
+            </div>
+          </div>
+        ) : (
+          <p className="subtext">{t.noCategoryPaymentsLabel || "No payment data for this month."}</p>
+        )}
+      </section>
+
+      {/* category trend graph for each month */}
+      <section className="card chart-card">
+        <h2>{t.actualExpectedTrendTitle || t.categoryTrendChartTitle}({formatTrendRange(selectedMonth)})</h2>
+        {!selectedTrendCategoryData ? (
+          <p className="subtext">{t.analysisNoCategorySelectedLabel || "Select a category to show its trend."}</p>
+        ) : (
+          <div className="analysis-trend-layout">
+            <div className="analysis-trend-chart">
+              <Line
+                data={{
+                  labels: trendLabels,
+                  datasets: trendDatasets,
+                }}
+                options={{
+                  responsive: true,
+                  maintainAspectRatio: false,
+                  interaction: { mode: "index", intersect: false },
+                  plugins: {
+                    legend: { display: true, position: "top", labels: { color: "#9dbbd8" } },
+                    tooltip: {
+                      callbacks: {
+                        label: (ctx) => ` ${ctx.dataset.label}: ${formatCurrency(ctx.parsed.y, selectedCurrency, exchangeRates)}`,
+                      },
+                    },
+                  },
+                  scales: {
+                    x: { grid: { color: "rgba(255,255,255,0.07)" }, ticks: { color: "#9dbbd8" } },
+                    y: {
+                      grid: { color: "rgba(255,255,255,0.07)" },
+                      ticks: {
+                        color: "#9dbbd8",
+                        callback: (value) => formatCurrency(value, selectedCurrency, exchangeRates)
+                      }
+                    },
+                  },
+                }}
+              />
+            </div>
+            <aside className="analysis-trend-category-panel">
+              <strong>{t.analysisCategoryFilterLabel || "Category"}</strong>
+              <div role="group" aria-label={t.analysisCategoryFilterLabel || "Category"}>
+                {trendCategories.map((category, index) => {
+                  const isSelected = category.id === selectedTrendCategoryData.id;
+                  return (
+                    <button
+                      key={category.id}
+                      type="button"
+                      className={`analysis-trend-category-button${isSelected ? " is-selected" : ""}`}
+                      aria-pressed={isSelected}
+                      onClick={() => setSelectedTrendCategory(category.id)}
+                    >
+                      <i style={{ backgroundColor: COLORS[index % COLORS.length] }} aria-hidden="true" />
+                      {category.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </aside>
+          </div>
+        )}
           </section>
         </>
       )}
