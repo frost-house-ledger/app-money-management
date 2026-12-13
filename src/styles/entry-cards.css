@@ -172,7 +172,6 @@
   color: var(--ink);
 }
 
-.entry-summary-chip.daily-total-fee strong { color: var(--fee); }
 .entry-summary-chip.daily-total-income strong { color: var(--income); }
 .entry-summary-chip.daily-total-investment strong { color: var(--balance); }
 
