@@ -60,8 +60,8 @@
 
 .analysis-category-share {
   display: grid;
-  grid-template-columns: minmax(220px, 360px) minmax(0, 1fr);
-  gap: 20px;
+  grid-template-columns: minmax(300px, 0.95fr) minmax(280px, 1.05fr);
+  gap: 18px;
   align-items: center;
 }
 
@@ -109,26 +109,151 @@
 .analysis-category-pie {
   position: relative;
   width: 100%;
-  height: 280px;
+  height: 290px;
   min-width: 0;
+  padding: 6px;
+  border: 1px solid rgba(125, 196, 250, 0.1);
+  border-radius: 18px;
+  background: radial-gradient(circle at center, rgba(111, 202, 245, 0.06), transparent 68%);
+}
+
+.analysis-category-pie-chart {
+  position: absolute;
+  inset: 0 0 0 24%;
+  z-index: 1;
+  min-width: 0;
+}
+
+.analysis-category-pie canvas {
+  position: relative;
+  z-index: 1;
+}
+
+.analysis-category-pie-connectors {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.analysis-category-pie-connectors polyline {
+  fill: none;
+  stroke: var(--slice-color);
+  stroke-width: 0.55;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.9;
+}
+
+.analysis-category-pie-connectors marker path {
+  fill: #d7e9f8;
+}
+
+.analysis-category-pie-labels {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.analysis-category-pie-label {
+  position: absolute;
+  max-width: 28%;
+  overflow: hidden;
+  padding: 2px 4px;
+  border: 1px solid rgba(157, 187, 216, 0.24);
+  border-radius: 6px;
+  background: rgba(7, 22, 39, 0.92);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.24);
+  color: #fff;
+  font-size: 0.52rem;
+  font-weight: 700;
+  line-height: 1.1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.analysis-category-pie-label--inside {
+  transform: translate(-50%, -50%);
+  max-width: 25%;
+  text-align: center;
+}
+
+.analysis-category-pie-label--callout {
+  width: 24%;
+  max-width: 24%;
+  transform: translateY(-50%);
+  text-align: right;
+}
+
+.analysis-category-pie-center {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: grid;
+  place-content: center;
+  gap: 5px;
+  padding: 0 14%;
+  text-align: center;
+  pointer-events: none;
+}
+
+.analysis-category-pie-center small {
+  color: var(--ink-soft);
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.analysis-category-pie-center strong {
+  color: var(--ink);
+  font-family: Outfit, sans-serif;
+  font-size: clamp(0.94rem, 1.8vw, 1.18rem);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
 }
 
 .analysis-category-share-list {
   display: grid;
-  gap: 8px;
-  max-height: 300px;
+  gap: 6px;
+  max-height: 320px;
   overflow-y: auto;
+  padding-right: 5px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(157, 187, 216, 0.45) transparent;
+}
+
+.analysis-category-share-list::-webkit-scrollbar {
+  width: 6px;
+}
+
+.analysis-category-share-list::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.analysis-category-share-list::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: rgba(157, 187, 216, 0.4);
 }
 
 .analysis-category-share-item {
   display: grid;
-  grid-template-columns: 10px minmax(0, 1fr) auto auto;
+  grid-template-columns: 10px minmax(0, 1fr) minmax(118px, auto);
   align-items: center;
-  gap: 9px;
-  padding: 8px 10px;
+  gap: 10px;
+  min-height: 42px;
+  padding: 8px 11px;
   border: 1px solid var(--line);
-  border-radius: 9px;
-  background: rgba(5, 18, 34, 0.3);
+  border-radius: 11px;
+  background: linear-gradient(110deg, rgba(5, 18, 34, 0.48), rgba(11, 34, 57, 0.42));
+  transition: border-color 0.16s ease, background 0.16s ease;
+}
+
+.analysis-category-share-item:hover {
+  border-color: rgba(125, 196, 250, 0.32);
+  background: rgba(22, 49, 78, 0.62);
 }
 
 .analysis-category-share-item > i {
@@ -142,15 +267,20 @@
   color: var(--ink);
 }
 
-.analysis-category-share-item > strong {
+.analysis-category-share-item > .analysis-category-share-amount {
+  justify-self: end;
   color: var(--ink);
+  font-size: 0.86rem;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
-.analysis-category-share-item > small {
+.analysis-category-share-item > .analysis-category-share-amount small {
+  margin-left: 6px;
   color: var(--ink-soft);
-  text-align: right;
-  font-variant-numeric: tabular-nums;
+  font-size: 0.78rem;
+  font-weight: 600;
 }
 
 .analysis-trend-category-panel {
@@ -221,6 +351,7 @@
   }
 
   .analysis-category-pie {
+    height: 290px;
     max-width: 360px;
     margin-inline: auto;
   }

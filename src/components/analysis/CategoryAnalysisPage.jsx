@@ -12,7 +12,7 @@ import {
   Tooltip,
   Legend,
 } from "chart.js";
-import { Pie, Line } from 'react-chartjs-2';
+import { Doughnut, Line } from 'react-chartjs-2';
 
 // register Chart.js components for react-chartjs-2
 ChartJS.register(ArcElement, CategoryScale, LinearScale, BarElement, LineController, LineElement, PointElement, Tooltip, Legend);
@@ -28,6 +28,7 @@ const COLORS = ["#f97f69", "#2fbc9d", "#4f86c6", "#f4b942", "#b892ff", "#6bc1a7"
 export default function CategoryAnalysisPage({ selectedMonth, range, selectedCurrency, exchangeRates, locale, t }) {
   const [breakdownRows, setBreakdownRows] = useState([]);
   const [pieBreakdownRows, setPieBreakdownRows] = useState([]);
+  const [pieLoadState, setPieLoadState] = useState("loading");
   const [trendRows, setTrendRows] = useState([]);
   const [categories, setCategories] = useState([]);
   const [targets, setTargets] = useState({});
@@ -81,17 +82,26 @@ export default function CategoryAnalysisPage({ selectedMonth, range, selectedCur
   }, [selectedMonth]);
 
   useEffect(() => {
+    let active = true;
     async function loadPieBreakdown() {
+      setPieLoadState("loading");
       try {
         const breakdown = await api.summary.categoryBreakdown({ month: pieMonth, locale });
+        if (!active) return;
         setPieBreakdownRows(Array.isArray(breakdown) ? breakdown : []);
+        setPieLoadState("ready");
       } catch (error) {
+        if (!active) return;
         logError("CategoryAnalysisPage.loadPieBreakdown", error);
         setPieBreakdownRows([]);
+        setPieLoadState("error");
       }
     }
 
     loadPieBreakdown();
+    return () => {
+      active = false;
+    };
   }, [pieMonth, locale]);
 
   useEffect(() => {
@@ -188,14 +198,16 @@ export default function CategoryAnalysisPage({ selectedMonth, range, selectedCur
       for (const row of safeBreakdownRows) {
         if (String(row.categoryId || "").toLowerCase() === "salary") continue;
         const display = String(row.categoryDisplay || "");
+        const totalAmount = Number(row.total || 0);
         if (map.has(display)) {
           const existing = map.get(display);
-          existing.total = Number(existing.total || 0) + Number(row.total || 0);
+          existing.total = Number(existing.total || 0) + totalAmount;
+          existing.actualTotal = Number(existing.actualTotal || 0) + totalAmount;
           // prefer an explicit categoryId if we don't have one yet
           if (!existing.categoryId && row.categoryId) existing.categoryId = row.categoryId;
           if (!existing.categoryIcon && row.categoryIcon) existing.categoryIcon = row.categoryIcon;
         } else {
-          map.set(display, { ...row, total: Number(row.total || 0), categoryId: row.categoryId });
+          map.set(display, { ...row, total: totalAmount, actualTotal: totalAmount, categoryId: row.categoryId });
         }
       }
       return Array.from(map.values());
@@ -250,11 +262,12 @@ export default function CategoryAnalysisPage({ selectedMonth, range, selectedCur
         const display = String(row.categoryDisplay || "");
         const current = rowsByCategory.get(display);
         if (current) {
-          current.value += Number(row.actualTotal ?? row.total ?? 0);
+          current.value += Number(row.total ?? row.actualTotal ?? 0);
         } else {
           rowsByCategory.set(display, {
             name: `${row.categoryIcon || ""} ${display}`.trim(),
-            value: Number(row.actualTotal ?? row.total ?? 0)
+            category: display,
+            value: Number(row.total ?? row.actualTotal ?? 0)
           });
         }
       }
@@ -270,6 +283,61 @@ export default function CategoryAnalysisPage({ selectedMonth, range, selectedCur
     () => pieData.reduce((sum, item) => sum + item.value, 0),
     [pieData]
   );
+  const pieTotalLabel = formatCurrency(pieTotal, selectedCurrency, exchangeRates);
+  const pieSliceLabels = useMemo(() => {
+    if (pieTotal <= 0) return [];
+    let accumulatedShare = 0;
+    const slices = pieData.map((item, index) => {
+      const share = (item.value / pieTotal) * 100;
+      const middleAngle = -Math.PI / 2 + ((accumulatedShare + share / 2) / 100) * Math.PI * 2;
+      accumulatedShare += share;
+      const label = `${item.category}: ${share.toFixed(1)}%`;
+      const estimatedLabelWidth = [...label].reduce(
+        (width, character) => width + (character.codePointAt(0) > 0xff ? 11 : 6),
+        16
+      );
+      const arcLength = 2 * Math.PI * 105 * (share / 100);
+      return {
+        key: item.name,
+        category: item.category,
+        share: `${share.toFixed(1)}%`,
+        color: COLORS[index % COLORS.length],
+        middleAngle,
+        label,
+        inside: share >= 8 && arcLength >= estimatedLabelWidth + 12
+      };
+    });
+
+    const externalSlices = slices
+      .filter((slice) => !slice.inside)
+      .sort((left, right) => Math.sin(left.middleAngle) - Math.sin(right.middleAngle));
+    const externalPositions = new Map();
+    externalSlices.forEach((slice, index) => {
+      externalPositions.set(slice.key, 7 + ((index + 1) * 86) / (externalSlices.length + 1));
+    });
+
+    return slices.map((slice) => {
+      if (slice.inside) {
+        return {
+          ...slice,
+          placement: "inside",
+          left: `${62 + Math.cos(slice.middleAngle) * 28}%`,
+          top: `${50 + Math.sin(slice.middleAngle) * 36}%`
+        };
+      }
+
+      const anchorX = 62 + Math.cos(slice.middleAngle) * 38;
+      const anchorY = 50 + Math.sin(slice.middleAngle) * 45;
+      const labelY = externalPositions.get(slice.key);
+      return {
+        ...slice,
+        placement: "callout",
+        left: "1%",
+        top: `${labelY}%`,
+        linePoints: `25,${labelY} 29,${labelY} ${anchorX},${anchorY}`
+      };
+    });
+  }, [pieData, pieTotal]);
   const pieMonthLocale = locale === "jp" ? "ja-JP" : locale || undefined;
   const pieMonthLabel = new Intl.DateTimeFormat(pieMonthLocale, {
     year: "numeric",
@@ -498,44 +566,93 @@ export default function CategoryAnalysisPage({ selectedMonth, range, selectedCur
             </button>
           </div>
         </div>
-        {pieData.some((item) => item.value > 0) ? (
+        <p className="subtext analysis-category-share-help">
+          {t.categoryRatioChartHelp || "Includes daily expenses and active monthly recurring expenses."}
+        </p>
+        {pieLoadState === "loading" ? (
+          <p className="subtext">{t.loadingLabel || "Loading..."}</p>
+        ) : pieLoadState === "error" ? (
+          <p className="error" role="alert">{t.errorLoadFailed || "Failed to load category payments."}</p>
+        ) : pieData.some((item) => item.value > 0) ? (
           <div className="analysis-category-share">
             <div className="analysis-category-pie">
-              <Pie
-                data={{
-                  labels: pieData.map((item) => item.name),
-                  datasets: [{
-                    data: pieData.map((item) => item.value),
-                    backgroundColor: pieData.map((_, index) => COLORS[index % COLORS.length]),
-                    borderColor: "rgba(12, 31, 52, 0.9)",
-                    borderWidth: 2
-                  }]
-                }}
-                options={{
-                  responsive: true,
-                  maintainAspectRatio: false,
-                  plugins: {
-                    legend: { display: false },
-                    tooltip: {
-                      callbacks: {
-                        label: (context) => {
-                          const amount = Number(context.parsed || 0);
-                          const share = pieTotal > 0 ? (amount / pieTotal) * 100 : 0;
-                          return ` ${formatCurrency(amount, selectedCurrency, exchangeRates)} (${share.toFixed(1)}%)`;
+              <div className="analysis-category-pie-chart">
+                <Doughnut
+                  data={{
+                    labels: pieData.map((item) => item.name),
+                    datasets: [{
+                      data: pieData.map((item) => item.value),
+                      backgroundColor: pieData.map((_, index) => COLORS[index % COLORS.length]),
+                      borderColor: "rgba(12, 31, 52, 0.9)",
+                      borderWidth: 2,
+                      borderRadius: 4,
+                      hoverOffset: 6
+                    }]
+                  }}
+                  options={{
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: "66%",
+                    layout: { padding: 8 },
+                    plugins: {
+                      legend: { display: false },
+                      tooltip: {
+                        callbacks: {
+                          label: (context) => {
+                            const amount = Number(context.parsed || 0);
+                            const share = pieTotal > 0 ? (amount / pieTotal) * 100 : 0;
+                            return ` ${formatCurrency(amount, selectedCurrency, exchangeRates)} (${share.toFixed(1)}%)`;
+                          }
                         }
                       }
                     }
-                  }
-                }}
-              />
+                  }}
+                />
+                <div className="analysis-category-pie-center" aria-live="polite">
+                  <small>{t.categoryPaymentsTotalLabel || "Total paid"}</small>
+                  <strong data-testid="pie-total">{pieTotalLabel}</strong>
+                </div>
+              </div>
+              <svg className="analysis-category-pie-connectors" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                <defs>
+                  <marker id="analysis-pie-callout-arrow" markerWidth="4" markerHeight="4" refX="3.3" refY="2" orient="auto">
+                    <path d="M0,0 L4,2 L0,4 z" />
+                  </marker>
+                </defs>
+                {pieSliceLabels.filter((slice) => slice.placement !== "inside").map((slice) => (
+                  <polyline
+                    key={slice.key}
+                    points={slice.linePoints}
+                    style={{ "--slice-color": slice.color }}
+                    markerEnd="url(#analysis-pie-callout-arrow)"
+                  />
+                ))}
+              </svg>
+              <div className="analysis-category-pie-labels" aria-hidden="true">
+                {pieSliceLabels.map((slice) => (
+                  <span
+                    className={`analysis-category-pie-label analysis-category-pie-label--${slice.placement}`}
+                    key={slice.key}
+                    style={{
+                      left: slice.left,
+                      top: slice.top,
+                      "--slice-color": slice.color
+                    }}
+                  >
+                    {slice.label}
+                  </span>
+                ))}
+              </div>
             </div>
             <div className="analysis-category-share-list">
               {pieData.map((item, index) => (
                 <div className="analysis-category-share-item" key={item.name}>
                   <i style={{ backgroundColor: COLORS[index % COLORS.length] }} aria-hidden="true" />
                   <span>{item.name}</span>
-                  <strong>{pieTotal > 0 ? `${((item.value / pieTotal) * 100).toFixed(1)}%` : "0%"}</strong>
-                  <small>{formatCurrency(item.value, selectedCurrency, exchangeRates)}</small>
+                  <strong className="analysis-category-share-amount">
+                    {formatCurrency(item.value, selectedCurrency, exchangeRates)}
+                    <small>({pieTotal > 0 ? `${((item.value / pieTotal) * 100).toFixed(1)}%` : "0%"})</small>
+                  </strong>
                 </div>
               ))}
             </div>

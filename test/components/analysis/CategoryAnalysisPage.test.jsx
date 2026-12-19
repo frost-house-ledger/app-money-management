@@ -21,7 +21,11 @@ jest.mock('../../../src/lib/api', () => ({
 
 // Mock react-chartjs-2
 jest.mock('react-chartjs-2', () => ({
-  Pie: ({ data }) => <div data-testid="pie-chart">{JSON.stringify(data?.datasets?.[0]?.data)}</div>,
+  Doughnut: ({ data, options }) => (
+    <div data-testid="pie-chart" data-cutout={options?.cutout}>
+      {JSON.stringify(data?.datasets?.[0]?.data)}
+    </div>
+  ),
   Line: ({ data }) => <div data-testid="line-chart">{JSON.stringify(data?.datasets?.map((dataset) => ({ label: dataset.label, data: dataset.data })))}</div>,
 }));
 
@@ -116,7 +120,7 @@ describe('CategoryAnalysisPage', () => {
       />
     );
 
-    expect(await screen.findAllByText('￥60')).toHaveLength(2);
+    expect(await screen.findAllByText('￥100')).toHaveLength(3);
     expect(screen.getByText('￥80')).toBeInTheDocument();
     const categoryGroup = await screen.findByRole('group', { name: 'Category' });
     expect(Array.from(categoryGroup.querySelectorAll('button'), (button) => button.textContent.trim()))
@@ -211,7 +215,7 @@ describe('CategoryAnalysisPage', () => {
     expect(categoryGroup).not.toHaveTextContent('Salary');
   });
 
-  it('shows the selected month payment share using paid amounts only', async () => {
+  it('shows the selected month share using daily payments and recurring expenses', async () => {
     api.summary.categoryBreakdown.mockResolvedValue([
       { categoryDisplay: 'Food', categoryIcon: '🍔', total: 100, actualTotal: 60, categoryId: 'food' },
       { categoryDisplay: 'Transport', categoryIcon: '🚇', total: 40, actualTotal: 40, categoryId: 'transport' },
@@ -227,10 +231,39 @@ describe('CategoryAnalysisPage', () => {
       />
     );
 
-    expect(await screen.findByTestId('pie-chart')).toHaveTextContent('[60,40]');
-    expect(screen.getAllByText('60.0%')).toHaveLength(2);
-    expect(screen.getAllByText('40.0%')).toHaveLength(2);
+    expect(await screen.findByTestId('pie-chart')).toHaveTextContent('[100,40]');
+    expect(screen.getByTestId('pie-chart')).toHaveAttribute('data-cutout', '66%');
+    const pieContainer = screen.getByTestId('pie-chart').closest('.analysis-category-pie');
+    const pieSliceLabels = pieContainer.querySelectorAll('.analysis-category-pie-label');
+    expect(Array.from(pieSliceLabels, (label) => label.textContent.replace(/\s+/g, ' ').trim()))
+      .toEqual(['Food: 71.4%', 'Transport: 28.6%']);
+    expect(await screen.findByTestId('pie-total')).toHaveTextContent('￥140');
+    expect(screen.getByText('71.4%')).toBeInTheDocument();
+    expect(screen.getByText('28.6%')).toBeInTheDocument();
     expect(screen.getAllByRole('heading', { name: /2023-04/ })).toHaveLength(2);
+  });
+
+  it('uses the empty left area for callouts connected to slices that cannot fit labels', async () => {
+    api.summary.categoryBreakdown.mockResolvedValue([
+      { categoryDisplay: 'Food', categoryIcon: '🍔', total: 950, actualTotal: 950, categoryId: 'food' },
+      { categoryDisplay: 'Housing', categoryIcon: '🏠', total: 50, actualTotal: 50, categoryId: 'housing' },
+    ]);
+
+    render(
+      <CategoryAnalysisPage
+        selectedMonth="2023-04"
+        selectedCurrency="JPY"
+        exchangeRates={{}}
+        locale="en"
+        t={mockT}
+      />
+    );
+
+    const pie = await screen.findByTestId('pie-chart');
+    const chart = pie.closest('.analysis-category-pie');
+    expect(chart.querySelector('.analysis-category-pie-label--inside')).toHaveTextContent('Food: 95.0%');
+    expect(chart.querySelector('.analysis-category-pie-label--callout')).toHaveTextContent('Housing: 5.0%');
+    expect(chart.querySelectorAll('.analysis-category-pie-connectors polyline')).toHaveLength(1);
   });
 
   it('lets the pie chart month change without changing the annual trend graph', async () => {
@@ -259,9 +292,11 @@ describe('CategoryAnalysisPage', () => {
 
     const nextMonthButton = await screen.findByRole('button', { name: 'Next month' });
     expect(await screen.findByTestId('pie-chart')).toHaveTextContent('[100]');
+    expect(screen.getByTestId('pie-total')).toHaveTextContent('￥100');
     fireEvent.click(nextMonthButton);
 
     expect(await screen.findByTestId('pie-chart')).toHaveTextContent('[200]');
+    expect(await screen.findByTestId('pie-total')).toHaveTextContent('￥200');
     expect(screen.getByRole('heading', { name: /2023-05/ })).toBeInTheDocument();
     expect(api.summary.categoryTrend).toHaveBeenCalledTimes(1);
     expect(api.summary.categoryBreakdown).toHaveBeenCalledWith({ month: '2023-05', locale: 'en' });
