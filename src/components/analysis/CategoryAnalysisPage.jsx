@@ -21,14 +21,26 @@ import { addMonths } from "../../lib/date.js";
 import { logError } from "../../lib/logger.js";
 import { loadAnnualCategoryTargets } from "../../lib/categoryTargets.js";
 import { resolveCategoryLabel } from "../../lib/categoryPresentation.js";
+import { isRecurringActiveInMonth } from "../../lib/recurring.js";
 import TargetAmountSetting from "./TargetAmountSetting.jsx";
 
 const COLORS = ["#f97f69", "#2fbc9d", "#4f86c6", "#f4b942", "#b892ff", "#6bc1a7", "#f28c8c"];
+
+function normalizeCategoryId(value) {
+  return String(value || "").trim().toLowerCase().replace(/[\s_-]+/g, "");
+}
+
+function normalizeCategoryLabel(value) {
+  return String(value || "").normalize("NFKC").trim().toLocaleLowerCase();
+}
 
 export default function CategoryAnalysisPage({ selectedMonth, range, selectedCurrency, exchangeRates, locale, t }) {
   const [breakdownRows, setBreakdownRows] = useState([]);
   const [pieBreakdownRows, setPieBreakdownRows] = useState([]);
   const [pieLoadState, setPieLoadState] = useState("loading");
+  const [itemDailyEntries, setItemDailyEntries] = useState([]);
+  const [itemRecurringEntries, setItemRecurringEntries] = useState([]);
+  const [itemBreakdownLoadState, setItemBreakdownLoadState] = useState("loading");
   const [trendRows, setTrendRows] = useState([]);
   const [categories, setCategories] = useState([]);
   const [targets, setTargets] = useState({});
@@ -103,6 +115,34 @@ export default function CategoryAnalysisPage({ selectedMonth, range, selectedCur
       active = false;
     };
   }, [pieMonth, locale]);
+
+  useEffect(() => {
+    let active = true;
+    async function loadItemBreakdown() {
+      setItemBreakdownLoadState("loading");
+      try {
+        const [dailyEntries, recurringEntries] = await Promise.all([
+          api.entry.list({ month: pieMonth }),
+          api.recurring.list()
+        ]);
+        if (!active) return;
+        setItemDailyEntries(Array.isArray(dailyEntries) ? dailyEntries : []);
+        setItemRecurringEntries(Array.isArray(recurringEntries) ? recurringEntries : []);
+        setItemBreakdownLoadState("ready");
+      } catch (error) {
+        if (!active) return;
+        logError("CategoryAnalysisPage.loadItemBreakdown", error);
+        setItemDailyEntries([]);
+        setItemRecurringEntries([]);
+        setItemBreakdownLoadState("error");
+      }
+    }
+
+    loadItemBreakdown();
+    return () => {
+      active = false;
+    };
+  }, [pieMonth]);
 
   useEffect(() => {
     async function loadTargets() {
@@ -218,31 +258,59 @@ export default function CategoryAnalysisPage({ selectedMonth, range, selectedCur
   }, [safeBreakdownRows]);
 
   const categoryRows = useMemo(() => {
-    const rowsById = new Map(
-      categories
-        .filter((category) => String(category.id).toLowerCase() !== "salary")
-        .map((category) => [
-        String(category.id),
-        {
+    const rowsByLabel = new Map();
+    const labelById = new Map();
+    for (const category of categories) {
+      const id = normalizeCategoryId(category.id);
+      if (!id || id === "salary") continue;
+      const categoryDisplay = resolveCategoryLabel(category, category.id, locale);
+      const labelKey = normalizeCategoryLabel(categoryDisplay);
+      const existing = rowsByLabel.get(labelKey);
+      if (existing) {
+        existing.aliases.add(id);
+        labelById.set(id, labelKey);
+        if (!existing.categoryIcon && category.icon) existing.categoryIcon = category.icon;
+      } else {
+        rowsByLabel.set(labelKey, {
           categoryId: String(category.id),
-          categoryDisplay: resolveCategoryLabel(category, category.id, locale),
+          categoryDisplay,
           categoryIcon: category.icon || "🏷️",
           actualTotal: 0,
-          total: 0
-        }
-        ])
-    );
-
-    for (const row of mergedRows) {
-      const key = String(row.categoryId || row.categoryDisplay);
-      if (key.toLowerCase() === "salary") continue;
-      const current = rowsById.get(key);
-      rowsById.set(key, current
-        ? { ...current, ...row, actualTotal: Number(row.actualTotal ?? row.total ?? 0) }
-        : { ...row, actualTotal: Number(row.actualTotal ?? row.total ?? 0) });
+          total: 0,
+          aliases: new Set([id])
+        });
+        labelById.set(id, labelKey);
+      }
     }
 
-    return Array.from(rowsById.values());
+    for (const row of mergedRows) {
+      const id = normalizeCategoryId(row.categoryId || row.categoryDisplay);
+      if (!id || id === "salary") continue;
+      const categoryDisplay = row.categoryDisplay || resolveCategoryLabel(row, row.categoryId, locale);
+      const labelKey = labelById.get(id) || normalizeCategoryLabel(categoryDisplay);
+      const current = rowsByLabel.get(labelKey);
+      if (current) {
+        current.actualTotal += Number(row.actualTotal ?? row.total ?? 0);
+        current.total += Number(row.total ?? row.actualTotal ?? 0);
+        current.aliases.add(id);
+        labelById.set(id, labelKey);
+        if (row.categoryIcon) current.categoryIcon = row.categoryIcon;
+      } else {
+        rowsByLabel.set(labelKey, {
+          ...row,
+          categoryDisplay,
+          actualTotal: Number(row.actualTotal ?? row.total ?? 0),
+          total: Number(row.total ?? row.actualTotal ?? 0),
+          aliases: new Set([id])
+        });
+        labelById.set(id, labelKey);
+      }
+    }
+
+    return Array.from(rowsByLabel.values(), (row) => ({
+      ...row,
+      aliases: Array.from(row.aliases)
+    }));
   }, [categories, locale, mergedRows]);
 
   const total = useMemo(() => {
@@ -260,18 +328,24 @@ export default function CategoryAnalysisPage({ selectedMonth, range, selectedCur
       for (const row of pieBreakdownRows) {
         if (String(row.categoryId || "").toLowerCase() === "salary") continue;
         const display = String(row.categoryDisplay || "");
-        const current = rowsByCategory.get(display);
+        const key = normalizeCategoryLabel(display);
+        const current = rowsByCategory.get(key);
         if (current) {
           current.value += Number(row.total ?? row.actualTotal ?? 0);
+          const categoryId = normalizeCategoryId(row.categoryId);
+          if (categoryId) current.categoryIds.add(categoryId);
         } else {
-          rowsByCategory.set(display, {
+          const categoryId = normalizeCategoryId(row.categoryId);
+          rowsByCategory.set(key, {
             name: `${row.categoryIcon || ""} ${display}`.trim(),
             category: display,
+            categoryIds: new Set(categoryId ? [categoryId] : []),
             value: Number(row.total ?? row.actualTotal ?? 0)
           });
         }
       }
       return Array.from(rowsByCategory.values())
+        .map((item) => ({ ...item, categoryIds: Array.from(item.categoryIds) }))
         .filter((item) => item.value > 0);
     } catch (err) {
       logError("CategoryAnalysisPage.pieData", err);
@@ -347,33 +421,58 @@ export default function CategoryAnalysisPage({ selectedMonth, range, selectedCur
 
   const trendCategories = useMemo(() => {
     try {
+      const categoriesByLabel = new Map();
       const categoriesById = new Map();
       for (const category of categoryRows) {
-        categoriesById.set(String(category.categoryId || category.categoryDisplay), category);
+        const id = normalizeCategoryId(category.categoryId || category.categoryDisplay);
+        const labelKey = normalizeCategoryLabel(category.categoryDisplay);
+        const item = {
+          id,
+          label: category.categoryDisplay,
+          icon: category.categoryIcon || "🏷️",
+          aliases: new Set([...(category.aliases || []), id])
+        };
+        categoriesByLabel.set(labelKey, item);
+        for (const alias of item.aliases) categoriesById.set(alias, item);
       }
 
       const actualByCategory = new Map();
       for (const row of safeTrendRows) {
-        const key = String(row.categoryId || row.categoryDisplay);
-        if (key.toLowerCase() === "salary") continue;
-        actualByCategory.set(key, (actualByCategory.get(key) || 0) + Number(row.actualTotal ?? row.total ?? 0));
-        if (!categoriesById.has(key)) categoriesById.set(key, row);
+        const id = normalizeCategoryId(row.categoryId || row.categoryDisplay);
+        if (!id || id === "salary") continue;
+        const label = row.categoryDisplay || String(row.categoryId || "");
+        const labelKey = normalizeCategoryLabel(label);
+        let category = categoriesById.get(id) || categoriesByLabel.get(labelKey);
+        if (!category) {
+          category = { id, label, icon: row.categoryIcon || "🏷️", aliases: new Set() };
+          categoriesByLabel.set(labelKey, category);
+        }
+        category.aliases.add(id);
+        categoriesById.set(id, category);
+        actualByCategory.set(category.id, (actualByCategory.get(category.id) || 0) + Number(row.actualTotal ?? row.total ?? 0));
       }
 
       const expectedByCategory = new Set();
       for (const monthTargets of Object.values(targetForecastByMonth)) {
         for (const [key, value] of Object.entries(monthTargets || {})) {
-          if (key.toLowerCase() !== "salary" && value !== "" && value != null && Number.isFinite(Number(value))) {
-            expectedByCategory.add(key);
+          const id = normalizeCategoryId(key);
+          if (!id || id === "salary" || value === "" || value == null || !Number.isFinite(Number(value))) continue;
+          let category = categoriesById.get(id) || categoriesByLabel.get(normalizeCategoryLabel(key));
+          if (!category) {
+            category = { id, label: key, icon: "🏷️", aliases: new Set([id]) };
+            categoriesByLabel.set(normalizeCategoryLabel(key), category);
           }
+          category.aliases.add(id);
+          categoriesById.set(id, category);
+          expectedByCategory.add(category.id);
         }
       }
 
-      return Array.from(categoriesById.entries())
-        .filter(([key]) => (actualByCategory.get(key) || 0) > 0 || expectedByCategory.has(key))
-        .map(([id, category]) => ({
-          id,
-          label: category.categoryDisplay || resolveCategoryLabel(category, id, locale)
+      return Array.from(categoriesByLabel.values())
+        .filter((category) => (actualByCategory.get(category.id) || 0) > 0 || expectedByCategory.has(category.id))
+        .map((category) => ({
+          ...category,
+          aliases: Array.from(category.aliases)
         }));
     } catch (err) {
       logError("CategoryAnalysisPage.trendCategories", err);
@@ -385,6 +484,55 @@ export default function CategoryAnalysisPage({ selectedMonth, range, selectedCur
     || trendCategories[0]
     || null;
 
+  const findTrendCategoryForPieItem = (pieItem) => {
+    const pieCategoryIds = new Set(pieItem.categoryIds || []);
+    return trendCategories.find((trendCategory) =>
+      normalizeCategoryLabel(trendCategory.label) === normalizeCategoryLabel(pieItem.category)
+      || (trendCategory.aliases || []).some((alias) => pieCategoryIds.has(normalizeCategoryId(alias)))
+      || pieCategoryIds.has(normalizeCategoryId(trendCategory.id))
+    );
+  };
+
+  const selectTrendCategoryFromPie = (pieItem) => {
+    const category = findTrendCategoryForPieItem(pieItem);
+    if (category) setSelectedTrendCategory(category.id);
+  };
+
+  const itemBreakdown = useMemo(() => {
+    if (!selectedTrendCategoryData) return [];
+    const categoryIds = new Set([
+      normalizeCategoryId(selectedTrendCategoryData.id),
+      ...(selectedTrendCategoryData.aliases || []).map(normalizeCategoryId)
+    ]);
+    const totalsByTitle = new Map();
+    const addItemAmount = (title, rawAmount) => {
+      const name = String(title || "").trim();
+      const amount = Number(rawAmount || 0);
+      if (!name || !Number.isFinite(amount) || amount <= 0) return;
+      const key = name.toLocaleLowerCase();
+      const existing = totalsByTitle.get(key);
+      if (existing) existing.amount += amount;
+      else totalsByTitle.set(key, { name, amount });
+    };
+
+    for (const entry of itemDailyEntries) {
+      if (entry.type !== "fee" || !categoryIds.has(normalizeCategoryId(entry.categoryId || "other"))) continue;
+      addItemAmount(entry.title, entry.amount);
+    }
+    for (const entry of itemRecurringEntries) {
+      if (
+        entry.type !== "fee" ||
+        !isRecurringActiveInMonth(entry, pieMonth) ||
+        !categoryIds.has(normalizeCategoryId(entry.categoryId || "other"))
+      ) continue;
+      addItemAmount(entry.title, entry.amount);
+    }
+
+    return Array.from(totalsByTitle.values()).sort((left, right) => right.amount - left.amount);
+  }, [itemDailyEntries, itemRecurringEntries, pieMonth, selectedTrendCategoryData]);
+
+  const maxItemBreakdownAmount = itemBreakdown.reduce((max, item) => Math.max(max, item.amount), 0);
+
   const trendLabels = useMemo(
     () => Array.from({ length: 12 }, (_, index) => `${selectedMonth.slice(0, 4)}-${String(index + 1).padStart(2, "0")}`),
     [selectedMonth]
@@ -393,11 +541,12 @@ export default function CategoryAnalysisPage({ selectedMonth, range, selectedCur
   const trendDatasets = useMemo(() => {
     if (!selectedTrendCategoryData) return [];
     const category = selectedTrendCategoryData;
+    const categoryAliases = new Set([category.id, ...(category.aliases || [])]);
     const colorIndex = trendCategories.findIndex((item) => item.id === category.id);
     const color = COLORS[colorIndex % COLORS.length];
       const actualByMonth = new Map();
       for (const row of safeTrendRows) {
-        if (String(row.categoryId || row.categoryDisplay) !== category.id) continue;
+        if (!categoryAliases.has(normalizeCategoryId(row.categoryId || row.categoryDisplay))) continue;
         actualByMonth.set(
           row.month,
           (actualByMonth.get(row.month) || 0) + Number(row.actualTotal ?? row.total ?? 0)
@@ -406,7 +555,9 @@ export default function CategoryAnalysisPage({ selectedMonth, range, selectedCur
 
       const expectedValues = trendLabels.map((month) => {
         const monthTargets = targetForecastByMonth[month] || {};
-        const value = monthTargets[category.id] ?? monthTargets[category.label];
+        const value = Object.entries(monthTargets).find(([key]) =>
+          categoryAliases.has(normalizeCategoryId(key))
+        )?.[1];
         return value === "" || value == null || !Number.isFinite(Number(value)) ? null : Number(value);
       });
 
@@ -594,6 +745,12 @@ export default function CategoryAnalysisPage({ selectedMonth, range, selectedCur
                     maintainAspectRatio: false,
                     cutout: "66%",
                     layout: { padding: 8 },
+                    onClick: (_event, activeElements) => {
+                      const dataIndex = activeElements?.[0]?.index;
+                      if (Number.isInteger(dataIndex) && pieData[dataIndex]) {
+                        selectTrendCategoryFromPie(pieData[dataIndex]);
+                      }
+                    },
                     plugins: {
                       legend: { display: false },
                       tooltip: {
@@ -645,16 +802,26 @@ export default function CategoryAnalysisPage({ selectedMonth, range, selectedCur
               </div>
             </div>
             <div className="analysis-category-share-list">
-              {pieData.map((item, index) => (
-                <div className="analysis-category-share-item" key={item.name}>
-                  <i style={{ backgroundColor: COLORS[index % COLORS.length] }} aria-hidden="true" />
-                  <span>{item.name}</span>
-                  <strong className="analysis-category-share-amount">
-                    {formatCurrency(item.value, selectedCurrency, exchangeRates)}
-                    <small>({pieTotal > 0 ? `${((item.value / pieTotal) * 100).toFixed(1)}%` : "0%"})</small>
-                  </strong>
-                </div>
-              ))}
+              {pieData.map((item, index) => {
+                const trendCategory = findTrendCategoryForPieItem(item);
+                const isSelected = trendCategory?.id === selectedTrendCategoryData?.id;
+                return (
+                  <button
+                    className={`analysis-category-share-item${isSelected ? " is-selected" : ""}`}
+                    type="button"
+                    aria-pressed={isSelected}
+                    onClick={() => selectTrendCategoryFromPie(item)}
+                    key={item.name}
+                  >
+                    <i style={{ backgroundColor: COLORS[index % COLORS.length] }} aria-hidden="true" />
+                    <span>{item.name}</span>
+                    <strong className="analysis-category-share-amount">
+                      {formatCurrency(item.value, selectedCurrency, exchangeRates)}
+                      <small>({pieTotal > 0 ? `${((item.value / pieTotal) * 100).toFixed(1)}%` : "0%"})</small>
+                    </strong>
+                  </button>
+                );
+              })}
             </div>
           </div>
         ) : (
@@ -662,67 +829,83 @@ export default function CategoryAnalysisPage({ selectedMonth, range, selectedCur
         )}
       </section>
 
-      {/* category trend graph for each month */}
-      <section className="card chart-card">
-        <h2>{t.actualExpectedTrendTitle || t.categoryTrendChartTitle}({formatTrendRange(selectedMonth)})</h2>
-        {!selectedTrendCategoryData ? (
-          <p className="subtext">{t.analysisNoCategorySelectedLabel || "Select a category to show its trend."}</p>
+      <section className="card chart-card analysis-item-breakdown-card">
+        <h2>{t.categoryItemBreakdownTitle || "Payments by item"}</h2>
+        {itemBreakdownLoadState === "loading" ? (
+          <p className="subtext">{t.loadingLabel || "Loading..."}</p>
+        ) : itemBreakdownLoadState === "error" ? (
+          <p className="error" role="alert">{t.errorLoadFailed || "Failed to load item payments."}</p>
+        ) : itemBreakdown.length === 0 ? (
+          <p className="subtext">{t.categoryItemBreakdownNoData || "No payment items for this month and category."}</p>
         ) : (
-          <div className="analysis-trend-layout">
-            <div className="analysis-trend-chart">
-              <Line
-                data={{
-                  labels: trendLabels,
-                  datasets: trendDatasets,
-                }}
-                options={{
-                  responsive: true,
-                  maintainAspectRatio: false,
-                  interaction: { mode: "index", intersect: false },
-                  plugins: {
-                    legend: { display: true, position: "top", labels: { color: "#9dbbd8" } },
-                    tooltip: {
-                      callbacks: {
-                        label: (ctx) => ` ${ctx.dataset.label}: ${formatCurrency(ctx.parsed.y, selectedCurrency, exchangeRates)}`,
-                      },
-                    },
-                  },
-                  scales: {
-                    x: { grid: { color: "rgba(255,255,255,0.07)" }, ticks: { color: "#9dbbd8" } },
-                    y: {
-                      grid: { color: "rgba(255,255,255,0.07)" },
-                      ticks: {
-                        color: "#9dbbd8",
-                        callback: (value) => formatCurrency(value, selectedCurrency, exchangeRates)
-                      }
-                    },
-                  },
-                }}
-              />
-            </div>
-            <aside className="analysis-trend-category-panel">
-              <strong>{t.analysisCategoryFilterLabel || "Category"}</strong>
-              <div role="group" aria-label={t.analysisCategoryFilterLabel || "Category"}>
-                {trendCategories.map((category, index) => {
-                  const isSelected = category.id === selectedTrendCategoryData.id;
-                  return (
-                    <button
-                      key={category.id}
-                      type="button"
-                      className={`analysis-trend-category-button${isSelected ? " is-selected" : ""}`}
-                      aria-pressed={isSelected}
-                      onClick={() => setSelectedTrendCategory(category.id)}
-                    >
-                      <i style={{ backgroundColor: COLORS[index % COLORS.length] }} aria-hidden="true" />
-                      {category.label}
-                    </button>
-                  );
-                })}
-              </div>
-            </aside>
+          <div className="analysis-item-bar-list" role="list">
+            {itemBreakdown.map((item) => {
+              const percentage = maxItemBreakdownAmount > 0
+                ? (item.amount / maxItemBreakdownAmount) * 100
+                : 0;
+              return (
+                <div className="analysis-item-bar-row" role="listitem" key={item.name}>
+                  <strong>{item.name}</strong>
+                  <div
+                    className="analysis-item-bar-track"
+                    role="img"
+                    aria-label={`${item.name}: ${formatCurrency(item.amount, selectedCurrency, exchangeRates)}`}
+                  >
+                    <span style={{ width: `${percentage}%` }} />
+                  </div>
+                  <span className="analysis-item-bar-amount">
+                    {formatCurrency(item.amount, selectedCurrency, exchangeRates)}
+                  </span>
+                </div>
+              );
+            })}
           </div>
         )}
-          </section>
+      </section>
+
+      {/* category trend graph for each month */}
+      <section className="card chart-card">
+        <div className="analysis-category-trend-layout">
+          <div className="analysis-trend-panel">
+            <h2>{t.actualExpectedTrendTitle || t.categoryTrendChartTitle}</h2>
+            {!selectedTrendCategoryData ? (
+              <p className="subtext">{t.analysisNoCategorySelectedLabel || "Select a category to show its trend."}</p>
+            ) : (
+              <div className="analysis-trend-chart">
+                <Line
+                  data={{
+                    labels: trendLabels,
+                    datasets: trendDatasets,
+                  }}
+                  options={{
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: { mode: "index", intersect: false },
+                    plugins: {
+                      legend: { display: true, position: "top", labels: { color: "#9dbbd8" } },
+                      tooltip: {
+                        callbacks: {
+                          label: (ctx) => ` ${ctx.dataset.label}: ${formatCurrency(ctx.parsed.y, selectedCurrency, exchangeRates)}`,
+                        },
+                      },
+                    },
+                    scales: {
+                      x: { grid: { color: "rgba(255,255,255,0.07)" }, ticks: { color: "#9dbbd8" } },
+                      y: {
+                        grid: { color: "rgba(255,255,255,0.07)" },
+                        ticks: {
+                          color: "#9dbbd8",
+                          callback: (value) => formatCurrency(value, selectedCurrency, exchangeRates)
+                        }
+                      },
+                    },
+                  }}
+                />
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
         </>
       )}
     </section>
